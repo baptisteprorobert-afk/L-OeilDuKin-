@@ -11808,6 +11808,7 @@ function athApply(c, docs){
   c.ath = c.ath || {};
   var changed = false;
   list.forEach(function(d){
+    c.seenAt = c.seenAt || {}; if(!c.seenAt[d.id] || d.updatedAt > c.seenAt[d.id]) c.seenAt[d.id] = d.updatedAt;
     var p = athPatientOf(d.id); if(!p) return;
     var eid = d.id.slice(p.id.length + 1), data = d.data || {}, rec = c.ath[d.id] || {};
     if(!p.program) p.program = { entries: {}, exerciseLibrary: [], plan: {} };
@@ -11862,6 +11863,11 @@ function athApply(c, docs){
   syncSave(c);
   return changed;
 }
+function athStamp(c, docId, now){
+  /* l'horloge d'un téléphone peut retarder sur celle d'un autre : on ne date jamais une saisie avant la version déjà vue sur le serveur */
+  var sa = c.seenAt && c.seenAt[docId];
+  return (sa && sa >= now) ? new Date(Date.parse(sa) + 1).toISOString() : now;
+}
 function athCollectPush(c, out){
   if(!c.ath) return;
   var now = new Date().toISOString();
@@ -11871,13 +11877,13 @@ function athCollectPush(c, out){
       var pt = state.patients.find(function(x){ return x.id === rec.pid; }); if(!pt) return;
       var mm = (pt.program.dayMeta || {})[rec.day]; if(!mm) return;
       var sg = athMetaSig(mm); if(sg === c.pushed["ath:" + docId]) return;
-      out.push({ key: "ath:" + docId, sig: sg, doc: { c: "athEntries", id: docId, data: { id: docId, patientId: rec.pid, by: ATH_BY, kind: "day", date: rec.day, meta: athMetaPick(mm) }, updatedAt: now } });
+      out.push({ key: "ath:" + docId, sig: sg, doc: { c: "athEntries", id: docId, data: { id: docId, patientId: rec.pid, by: ATH_BY, kind: "day", date: rec.day, meta: athMetaPick(mm) }, updatedAt: athStamp(c, docId, now) } });
       return;
     }
     var f = athFind(rec);
     if(!f.patient) return;
     if(!f.entry){
-      if(!c.pushed["tath:" + docId]) out.push({ key: "tath:" + docId, sig: 1, doc: { c: "athEntries", id: docId, deleted: true, updatedAt: now } });
+      if(!c.pushed["tath:" + docId]) out.push({ key: "tath:" + docId, sig: 1, doc: { c: "athEntries", id: docId, deleted: true, updatedAt: athStamp(c, docId, now) } });
       return;
     }
     var sig = athSigOf(f.entry), sigD = rec.testId ? sig : sig + "@" + f.date, cp = c.pushed["ath:" + docId];
@@ -11887,7 +11893,7 @@ function athCollectPush(c, out){
     if(rec.testId) doc.testId = rec.testId;
     if(rec.take) doc.takeover = true;
     if(rec.def) doc.testDef = rec.def;
-    out.push({ key: "ath:" + docId, sig: sigD, doc: { c: "athEntries", id: docId, data: doc, updatedAt: now } });
+    out.push({ key: "ath:" + docId, sig: sigD, doc: { c: "athEntries", id: docId, data: doc, updatedAt: athStamp(c, docId, now) } });
     f.entry.athSig = sig;
   });
 }
@@ -12726,7 +12732,8 @@ function mergeBaseline(c, sp){
   if(local){
     Object.keys((local.program && local.program.entries) || {}).forEach(function(d){
       (local.program.entries[d] || []).forEach(function(e){
-        if(e.src !== "athlete") return;
+        if(e.src !== "athlete" && !(c.ath && c.ath[local.id + "-" + e.id])) return;
+        e.src = "athlete";
         Object.keys(np.program.entries).forEach(function(dd){ np.program.entries[dd] = np.program.entries[dd].filter(function(x){ return x.id !== e.id; }); });
         (np.program.entries[d] = np.program.entries[d] || []).push(e);
       });
@@ -12734,7 +12741,7 @@ function mergeBaseline(c, sp){
     (local.tests || []).forEach(function(lt){
       var nt = np.tests.find(function(x){ return x.id === lt.id; });
       if(!nt){ if(lt.src === "athlete") np.tests.push(lt); return; }
-      (lt.entries || []).forEach(function(e){ if(e.src === "athlete"){ nt.entries = nt.entries.filter(function(x){ return x.id !== e.id; }); nt.entries.push(e); } });
+      (lt.entries || []).forEach(function(e){ if(e.src === "athlete" || (c.ath && c.ath[local.id + "-" + e.id])){ e.src = "athlete"; nt.entries = nt.entries.filter(function(x){ return x.id !== e.id; }); nt.entries.push(e); } });
       nt.entries.sort(function(a, b){ return String(a.date).localeCompare(String(b.date)); });
     });
     var ldm = (local.program && local.program.dayMeta) || {};
@@ -12744,30 +12751,31 @@ function mergeBaseline(c, sp){
 }
 /* ce que l'athlète a créé ou modifié depuis la dernière synchronisation : on le prend en charge */
 function discover(c){
-  var p = state.patients[0]; if(!p || !c.base) return;
-  c.ath = c.ath || {};
+  var p = state.patients[0]; if(!p || !c.base) return 0;
+  c.ath = c.ath || {}; var marked = 0;
   Object.keys(p.program.entries || {}).forEach(function(d){
     (p.program.entries[d] || []).forEach(function(e){
-      var docId = p.id + "-" + e.id; if(c.ath[docId]) return;
+      var docId = p.id + "-" + e.id; if(c.ath[docId]){ if(e.src !== "athlete"){ e.src = "athlete"; marked++; } return; }
       var bs = c.base["e:" + e.id], sg0 = athSigOf(e);
       if(bs !== undefined && (String(bs).indexOf("@") < 0 ? sg0 === bs : sg0 + "@" + d === bs)) return;
-      e.src = "athlete"; c.ath[docId] = { pid: p.id, eid: e.id, take: bs !== undefined };
+      e.src = "athlete"; marked++; c.ath[docId] = { pid: p.id, eid: e.id, take: bs !== undefined };
     });
   });
   (p.tests || []).forEach(function(t){
     var known = c.base["t:" + t.id] !== undefined, def = known ? null : pick(t, DEF_KEYS);
     if(!known && !t.src) t.src = "athlete";
     (t.entries || []).forEach(function(e){
-      var docId = p.id + "-" + e.id; if(c.ath[docId]) return;
+      var docId = p.id + "-" + e.id; if(c.ath[docId]){ if(e.src !== "athlete"){ e.src = "athlete"; marked++; } return; }
       var bs = c.base["te:" + e.id];
       if(bs !== undefined && athSigOf(e) === bs) return;
-      e.src = "athlete"; c.ath[docId] = { pid: p.id, eid: e.id, testId: t.id, take: bs !== undefined, def: def };
+      e.src = "athlete"; marked++; c.ath[docId] = { pid: p.id, eid: e.id, testId: t.id, take: bs !== undefined, def: def };
     });
   });
   Object.keys((p.program && p.program.dayMeta) || {}).forEach(function(dt){
     var docId = p.id + "-day-" + dt; if(c.ath[docId]) return;
     if(Object.keys(athMetaPick(p.program.dayMeta[dt])).length) c.ath[docId] = { pid: p.id, day: dt };
   });
+  return marked;
 }
 
 /* ---------- synchronisation ---------- */
@@ -12783,10 +12791,10 @@ function setStatus(t){ lastUi = t; var el = $("athSyncTxt"); if(el) el.textConte
 syncNow = async function(manual){
   var c = syncCfg(); if(!c.url || !c.token || running) return;
   if(navigator.onLine === false){ setStatus("Hors ligne : tes saisies partiront au retour du réseau"); return; }
-  var busy = syncBusyUi();   /* une fenêtre est ouverte : on envoie ses saisies, mais on ne recharge pas l'écran */
+  var marked = 0, busy = syncBusyUi();   /* une fenêtre est ouverte : on envoie ses saisies, mais on ne recharge pas l'écran */
   running = true; setStatus("Synchronisation…"); var changed = false;
   try{
-    discover(c);
+    marked += discover(c) || 0;
     var pulled = busy ? { docs: [], maxRev: c.lastRev || 0 } : await syncPull(c), docs = pulled.docs, pd = null;
     docs.forEach(function(d){
       if(d.c === "patients"){ if(!d.deleted && d.data) pd = d.data; }
@@ -12797,7 +12805,7 @@ syncNow = async function(manual){
     var ath = docs.filter(function(d){ return d.c === "athEntries"; });
     if(ath.length && state.patients[0] && athApply(c, ath)) changed = true;
     if(!busy) c.lastRev = pulled.maxRev;
-    discover(c);
+    marked += discover(c) || 0;
     var out = []; athCollectPush(c, out);
     var i2 = 0;
     while(i2 < out.length){
@@ -12805,7 +12813,8 @@ syncNow = async function(manual){
       var r = await syncFetch(c, "/api/sync", "POST", { docs: batch.map(function(b){ return b.doc; }) });
       if(r.status === 401 || r.status === 403 && r.json && /compte|accès/i.test(r.json.message || "")){ throw { auth: true }; }
       if(r.status !== 200) throw new Error((r.json && r.json.message) || ("Erreur du serveur (" + r.status + ")"));
-      batch.forEach(function(b){ c.pushed[b.key] = b.sig; });
+      var rej = {}; ((r.json && r.json.rejected) || []).forEach(function(x){ rej[x.id] = 1; });
+      batch.forEach(function(b){ if(!rej[b.doc.id]) c.pushed[b.key] = b.sig; });
     }
     c.lastOkAt = new Date().toISOString(); c.lastError = ""; setStatus("À jour");
     await renewToken(c);
@@ -12815,6 +12824,7 @@ syncNow = async function(manual){
   }finally{
     syncSave(c); running = false;
     if(changed){ state = normalizeState(state); saveData(); if(!syncBusyUi()) renderAll(); else syncRenderPending = true; }
+    else if(marked){ saveData(); }
     if(busy){ clearTimeout(syncTimer); syncTimer = setTimeout(function(){ syncNow(false); }, 5000); }
   }
 };

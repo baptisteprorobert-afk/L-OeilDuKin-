@@ -11781,6 +11781,7 @@ function athApply(c, docs){
   c.ath = c.ath || {};
   var changed = false;
   list.forEach(function(d){
+    c.seenAt = c.seenAt || {}; if(!c.seenAt[d.id] || d.updatedAt > c.seenAt[d.id]) c.seenAt[d.id] = d.updatedAt;
     var p = athPatientOf(d.id); if(!p) return;
     var eid = d.id.slice(p.id.length + 1), data = d.data || {}, rec = c.ath[d.id] || {};
     if(!p.program) p.program = { entries: {}, exerciseLibrary: [], plan: {} };
@@ -11835,6 +11836,11 @@ function athApply(c, docs){
   syncSave(c);
   return changed;
 }
+function athStamp(c, docId, now){
+  /* l'horloge d'un téléphone peut retarder sur celle d'un autre : on ne date jamais une saisie avant la version déjà vue sur le serveur */
+  var sa = c.seenAt && c.seenAt[docId];
+  return (sa && sa >= now) ? new Date(Date.parse(sa) + 1).toISOString() : now;
+}
 function athCollectPush(c, out){
   if(!c.ath) return;
   var now = new Date().toISOString();
@@ -11844,13 +11850,13 @@ function athCollectPush(c, out){
       var pt = state.patients.find(function(x){ return x.id === rec.pid; }); if(!pt) return;
       var mm = (pt.program.dayMeta || {})[rec.day]; if(!mm) return;
       var sg = athMetaSig(mm); if(sg === c.pushed["ath:" + docId]) return;
-      out.push({ key: "ath:" + docId, sig: sg, doc: { c: "athEntries", id: docId, data: { id: docId, patientId: rec.pid, by: ATH_BY, kind: "day", date: rec.day, meta: athMetaPick(mm) }, updatedAt: now } });
+      out.push({ key: "ath:" + docId, sig: sg, doc: { c: "athEntries", id: docId, data: { id: docId, patientId: rec.pid, by: ATH_BY, kind: "day", date: rec.day, meta: athMetaPick(mm) }, updatedAt: athStamp(c, docId, now) } });
       return;
     }
     var f = athFind(rec);
     if(!f.patient) return;
     if(!f.entry){
-      if(!c.pushed["tath:" + docId]) out.push({ key: "tath:" + docId, sig: 1, doc: { c: "athEntries", id: docId, deleted: true, updatedAt: now } });
+      if(!c.pushed["tath:" + docId]) out.push({ key: "tath:" + docId, sig: 1, doc: { c: "athEntries", id: docId, deleted: true, updatedAt: athStamp(c, docId, now) } });
       return;
     }
     var sig = athSigOf(f.entry), sigD = rec.testId ? sig : sig + "@" + f.date, cp = c.pushed["ath:" + docId];
@@ -11860,7 +11866,7 @@ function athCollectPush(c, out){
     if(rec.testId) doc.testId = rec.testId;
     if(rec.take) doc.takeover = true;
     if(rec.def) doc.testDef = rec.def;
-    out.push({ key: "ath:" + docId, sig: sigD, doc: { c: "athEntries", id: docId, data: doc, updatedAt: now } });
+    out.push({ key: "ath:" + docId, sig: sigD, doc: { c: "athEntries", id: docId, data: doc, updatedAt: athStamp(c, docId, now) } });
     f.entry.athSig = sig;
   });
 }
