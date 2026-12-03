@@ -11735,8 +11735,8 @@ async function syncRefreshMe(c){
     else if(r.status === 401) throw { auth: true };
   }catch(e){ if(e && e.auth) throw e; }
 }
-async function syncPull(c){
-  var since = c.lastRev || 0, docs = [], maxRev = since, guard = 0;
+async function syncPull(c, from){
+  var since = from !== undefined ? from : (c.lastRev || 0), docs = [], maxRev = since, guard = 0;
   while(guard++ < 400){
     var r = await syncFetch(c, "/api/sync?since=" + since + "&limit=100");
     if(r.status === 401) throw { auth: true };
@@ -11870,6 +11870,7 @@ function athCollectPush(c, out){
     f.entry.athSig = sig;
   });
 }
+var syncPatientsReplaced = false, syncReconDone = false;
 function syncApplyPulled(c, docs){
   var a = athApply(c, docs);
   var b = syncApplyPulledCore(c, docs.filter(function(d){ return d.c !== "athEntries"; }));
@@ -11888,6 +11889,7 @@ function syncApplyPulledCore(c, docs){
     return lu === undefined || d.updatedAt > lu;
   });
   if(!news.length) return false;
+  if(news.some(function(d){ return d.c === "patients"; })) syncPatientsReplaced = true;
   var remote = { patients: [], agenda: [], plages: [], closures: [], exerciseCatalog: [], anamTemplates: [], functionalMovements: [], presetsPerso: [], palpLib: [], funcActivities: [], funcMeasures: [], exHidden: [], isoRatios: [], tombstones: { patients: {}, agenda: {}, plages: {}, closures: {}, exerciseCatalog: {} } };
   news.forEach(function(d){
     if(d.c === "meta"){ if(d.data && Array.isArray(d.data.items)) remote[d.id] = d.data.items; return; }
@@ -11963,12 +11965,26 @@ async function syncNow(manual){
   syncRunning = true; renderSyncUi();
   try{
     await syncRefreshMe(c);
+    var needRecon = !!manual || !syncReconDone || !c.reconAt || (Date.now() - Date.parse(c.reconAt) > 300000);
     for(var pass = 0; pass < 2; pass++){
       var pulled = await syncPull(c);
+      syncPatientsReplaced = false;
       syncApplyPulled(c, pulled.docs);
+      if(syncPatientsReplaced){
+        /* fiche remplacée par un autre appareil : on remet les saisies de l'athlète AVANT d'envoyer quoi que ce soit, sinon leur absence passerait pour une suppression */
+        syncPatientsReplaced = false; needRecon = true;
+        var pre = await syncPull(c, 0);
+        if(athApply(c, pre.docs.filter(function(d){ return d.c === "athEntries"; }))){ syncRenderPending = true; saveData(); }
+      }
       c.lastRev = pulled.maxRev;
       var res = await syncPush(c);
       if(!res.rejected) break;
+    }
+    if(needRecon){
+      /* filet de sécurité : on relit TOUTES les saisies de l'athlète sur le serveur et on remet celles qui manquent chez toi (après l'envoi, pour ne pas ressusciter ce que tu viens de supprimer) */
+      var full = await syncPull(c, 0);
+      if(athApply(c, full.docs.filter(function(d){ return d.c === "athEntries"; }))){ syncRenderPending = true; saveData(); }
+      c.reconAt = new Date().toISOString(); syncReconDone = true;
     }
     c.lastOkAt = new Date().toISOString(); c.lastError = "";
   }catch(e){

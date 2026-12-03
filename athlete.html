@@ -11752,7 +11752,7 @@ function syncSoon(){
   if(!c.token || !c.auto) return;
   if(syncRunning){ syncAgain = true; return; }
   clearTimeout(syncTimer);
-  syncTimer = setTimeout(function(){ syncNow(false); }, 3500);
+  syncTimer = setTimeout(function(){ syncNow(false); }, 800);
 }
 async function syncRefreshMe(c){
   try{
@@ -12180,10 +12180,11 @@ document.getElementById("syncLogoutBtn").addEventListener("click", function(){
   var c = syncCfg(); c.token = ""; c.pushed = {}; c.metaSig = {}; c.lastRev = 0; c.lastError = ""; c.lastOkAt = ""; syncSave(c);
   renderSyncUi(true);
 });
-document.addEventListener("visibilitychange", function(){ if(!document.hidden) syncSoon(); });
+document.addEventListener("visibilitychange", function(){ if(document.hidden){ clearTimeout(syncTimer); syncNow(false); } else syncSoon(); });
+window.addEventListener("pagehide", function(){ clearTimeout(syncTimer); syncNow(false); });
 window.addEventListener("online", function(){ renderSyncUi(); syncSoon(); });
 window.addEventListener("offline", function(){ renderSyncUi(); });
-setInterval(function(){ if(!document.hidden) syncNow(false); }, 60000);
+setInterval(function(){ if(!document.hidden) syncNow(false); }, 20000);
 setTimeout(function(){ renderSyncUi(); syncSoon(); }, 1200);
 
 /* ----- ordre d'empilement : l'écran ouvert en dernier passe toujours devant ----- */
@@ -12831,7 +12832,7 @@ syncNow = async function(manual){
 syncRefreshMe = async function(){};
 window.__athSync = function(){ return syncNow(true); };
 window.addEventListener("online", function(){ syncNow(false); });
-setInterval(function(){ if(!document.hidden) syncNow(false); }, 60000);
+setInterval(function(){ if(!document.hidden) syncNow(false); }, 20000);
 document.addEventListener("visibilitychange", function(){ if(!document.hidden) syncNow(false); });
 
 
