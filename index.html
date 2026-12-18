@@ -2734,7 +2734,9 @@ function stampChanges(){
   });
 }
 /* une photo ou une fiche déjà saisie quelque part ne doit jamais disparaître parce qu'une autre copie, plus récente, n'en a pas */
-function exKeepFields(dst, src){ var ch = false; ["photo", "desc", "tips", "errs"].forEach(function(f){ if(!dst[f] && src[f]){ dst[f] = src[f]; ch = true; } }); if(ch) dst.updatedAt = new Date().toISOString(); }
+/* une photo coupée à 5000 caractères (ancien défaut) est illisible : on la remplace par la bonne copie */
+function exBrokenPhoto(p){ return typeof p === "string" && p.length === 5000; }
+function exKeepFields(dst, src){ var ch = false; if(exBrokenPhoto(dst.photo) && src.photo && !exBrokenPhoto(src.photo)){ dst.photo = src.photo; ch = true; } ["photo", "desc", "tips", "errs"].forEach(function(f){ if(!dst[f] && src[f]){ dst[f] = src[f]; ch = true; } }); if(ch) dst.updatedAt = new Date().toISOString(); }
 function resigAll(st){
   (st.patients || []).forEach(function(p){ var u = p.updatedAt; delete p.updatedAt; delete p._sig; p._sig = fnvHash(JSON.stringify(p)); p.updatedAt = u || guessUpdatedAt(p); });
   STAMPED_LISTS.forEach(function(k){ (st[k] || []).forEach(function(a){ var u = a.updatedAt; delete a.updatedAt; delete a._sig; a._sig = fnvHash(JSON.stringify(a)); a.updatedAt = u || EPOCH; }); });
@@ -8620,6 +8622,7 @@ function cleanImported(v, key, parentKey, depth){
   if(depth > 14) return undefined;
   if(typeof v === "string"){
     if(ID_KEYS[key]) return v.replace(/[^\w-]/g, "_").slice(0, 64);
+    if(key === "photo" || key === "exPhoto") return (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v) && v.length < 200000) ? v : undefined;
     return v.replace(/</g, "‹").replace(/>/g, "›").slice(0, 5000);
   }
   if(typeof v === "number") return isFinite(v) ? v : undefined;
@@ -11885,7 +11888,7 @@ function renderExLib(){
 }
 function exfPhotoShow(){
   var box = document.getElementById("exfPhotoBox");
-  box.style.backgroundImage = exf.photo ? 'url(' + exf.photo + ')' : "";
+  box.style.backgroundImage = exf.photo ? 'url("' + exf.photo + '")' : "";
   box.textContent = exf.photo ? "" : "🏋️";
   box.hidden = exIsAthBuild() && !exf.photo && !exAthCanEdit(exCatalog().find(function(x){ return x.id === exf.id; }) || null);
 }
@@ -12190,6 +12193,10 @@ function syncApplyPulledCore(c, docs){
     if(SYNC_LISTS.indexOf(d.c) === -1) return false;
     if(d.deleted){ var lt = state.tombstones && state.tombstones[d.c] && state.tombstones[d.c][d.id]; return !(lt && lt >= d.updatedAt); }
     var lu = have[d.c + ":" + d.id];
+    if(lu !== undefined && d.c === "exerciseCatalog" && d.data && d.data.photo && !exBrokenPhoto(d.data.photo)){
+      var lit = (state.exerciseCatalog || []).find(function(x){ return x.id === d.id; });
+      if(lit && exBrokenPhoto(lit.photo)) return true;
+    }
     return lu === undefined || d.updatedAt > lu;
   });
   if(!news.length) return false;
@@ -12269,6 +12276,7 @@ async function syncNow(manual){
   syncRunning = true; renderSyncUi();
   try{
     await syncRefreshMe(c);
+    if((state.exerciseCatalog || []).some(function(x){ return exBrokenPhoto(x.photo); })) c.lastRev = 0;
     var needRecon = !!manual || !syncReconDone || !c.reconAt || (Date.now() - Date.parse(c.reconAt) > 300000);
     for(var pass = 0; pass < 2; pass++){
       var pulled = await syncPull(c);

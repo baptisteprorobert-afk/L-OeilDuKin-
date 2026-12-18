@@ -8644,6 +8644,7 @@ function cleanImported(v, key, parentKey, depth){
   if(depth > 14) return undefined;
   if(typeof v === "string"){
     if(ID_KEYS[key]) return v.replace(/[^\w-]/g, "_").slice(0, 64);
+    if(key === "photo" || key === "exPhoto") return (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v) && v.length < 200000) ? v : undefined;
     return v.replace(/</g, "‹").replace(/>/g, "›").slice(0, 5000);
   }
   if(typeof v === "number") return isFinite(v) ? v : undefined;
@@ -11901,7 +11902,7 @@ function renderExLib(){
 }
 function exfPhotoShow(){
   var box = document.getElementById("exfPhotoBox");
-  box.style.backgroundImage = exf.photo ? 'url(' + exf.photo + ')' : "";
+  box.style.backgroundImage = exf.photo ? 'url("' + exf.photo + '")' : "";
   box.textContent = exf.photo ? "" : "🏋️";
   box.hidden = exIsAthBuild() && !exf.photo && !exAthCanEdit(exCatalog().find(function(x){ return x.id === exf.id; }) || null);
 }
