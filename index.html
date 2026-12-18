@@ -2797,6 +2797,7 @@ function saveData(){
     if(ok || lsOk){ if(saveFailed) setSaveWarning(false); } else setSaveWarning(true);
   });
   scheduleIdbBackup();
+  try{ exVaultSoon(); }catch(e){}
   try{ syncSoon(); }catch(e){}
 }
 try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
@@ -11773,7 +11774,7 @@ document.getElementById("exMgrBody").addEventListener("click", function(e){
 /* ============================================================
    ONGLET EXERCICES : banque complète + fiches (photo, description, consignes)
    ============================================================ */
-var exlibKind = "all", exlibGroup = "", exf = { id: null, kind: "exercise", name: "", photo: "" };
+var exLibHealAsked = false, exlibKind = "all", exlibGroup = "", exf = { id: null, kind: "exercise", name: "", photo: "" };
 function exIsAthBuild(){ return typeof window.__athSync === "function"; }
 function exCatItem(kind, name){
   if(!name) return null;
@@ -11858,6 +11859,51 @@ function exDoRename(it, nn){
   try{ exUnhide(kind, nn); }catch(e){}
   return ni;
 }
+/* ===== Coffre local des photos : copie indépendante, jamais écrasée par la synchro ===== */
+var exVaultTimer = null, exVaultBusy = false;
+function exGoodPhoto(p){ return typeof p === "string" && p.length > 1000 && !exBrokenPhoto(p) && /^data:image\/(jpeg|png|webp);base64,/.test(p); }
+function exVaultOpen(cb){
+  if(typeof indexedDB === "undefined" || !indexedDB){ cb(null); return; }
+  var r; try{ r = indexedDB.open("horus-photos", 1); }catch(e){ cb(null); return; }
+  r.onupgradeneeded = function(){ try{ r.result.createObjectStore("p"); }catch(e){} };
+  r.onsuccess = function(){ cb(r.result); };
+  r.onerror = function(){ cb(null); };
+}
+function exVaultDel(id){
+  exVaultOpen(function(db){ if(!db) return; try{ var tx = db.transaction("p", "readwrite"); tx.objectStore("p").delete(id); tx.oncomplete = tx.onerror = function(){ db.close(); }; }catch(e){ try{ db.close(); }catch(e2){} } });
+}
+function exVaultTick(){
+  if(exIsAthBuild() || exVaultBusy) return;
+  exVaultBusy = true;
+  exVaultOpen(function(db){
+    if(!db){ exVaultBusy = false; return; }
+    var vault = {};
+    try{
+      var tx = db.transaction("p", "readonly"), cur = tx.objectStore("p").openCursor();
+      cur.onsuccess = function(){
+        var c = cur.result;
+        if(c){ vault[c.key] = c.value; c.continue(); return; }
+        // 1) restaurer les photos manquantes ou abîmées depuis le coffre
+        var changed = false, toPut = {};
+        exCatalog().forEach(function(it){
+          if(exGoodPhoto(it.photo)){ if(vault[it.id] !== it.photo) toPut[it.id] = it.photo; }
+          else if(exGoodPhoto(vault[it.id])){ it.photo = vault[it.id]; changed = true; }
+        });
+        // 2) copier dans le coffre les photos saines
+        try{
+          var ids = Object.keys(toPut);
+          if(ids.length){ var t2 = db.transaction("p", "readwrite"), st = t2.objectStore("p"); ids.forEach(function(k){ st.put(toPut[k], k); }); t2.oncomplete = t2.onerror = function(){ try{ db.close(); }catch(e){} }; }
+          else db.close();
+        }catch(e){ try{ db.close(); }catch(e2){} }
+        exVaultBusy = false;
+        if(changed){ try{ saveData(); exRefreshViews(); }catch(e){} }
+      };
+      cur.onerror = function(){ exVaultBusy = false; try{ db.close(); }catch(e){} };
+    }catch(e){ exVaultBusy = false; try{ db.close(); }catch(e2){} }
+  });
+}
+function exVaultSoon(){ clearTimeout(exVaultTimer); exVaultTimer = setTimeout(exVaultTick, 1200); }
+setTimeout(exVaultTick, 2500);
 function exSyncPending(it){
   var c = syncCfg(); if(!c.url || !c.token) return null;
   return (c.pushed || {})["exerciseCatalog:" + it.id] !== (it._sig || "");
@@ -11876,10 +11922,9 @@ function renderExLib(){
     if(exlibGroup === "__none" ? !!x.group : (exlibGroup && x.group !== exlibGroup)) return false;
     return !q || normTxt(x.name).indexOf(q) !== -1;
   }).sort(function(a, b){ return a.name.localeCompare(b.name); });
-  var pend = exIsAthBuild() ? 0 : exCatalog().filter(function(x){ return x.photo && exSyncPending(x) === true; }).length;
   var cntEl = document.getElementById("exlibCount");
   cntEl.textContent = list.length + " exercice" + (list.length > 1 ? "s" : "") + (exIsAthBuild() ? "" : " · touche un exercice pour ajouter sa photo et sa description");
-  if(pend){ cntEl.appendChild(document.createElement("br")); var sb = document.createElement("button"); sb.type = "button"; sb.className = "chip-btn"; sb.style.marginTop = "6px"; sb.textContent = "⏳ " + pend + " photo" + (pend > 1 ? "s" : "") + " pas encore envoyée" + (pend > 1 ? "s" : "") + " — envoyer maintenant"; sb.addEventListener("click", function(){ sb.textContent = "Envoi en cours…"; try{ syncNow(true); }catch(e){} setTimeout(renderExLib, 6000); }); cntEl.appendChild(sb); }
+  if(!exIsAthBuild() && !exLibHealAsked && exCatalog().some(function(x){ return exBrokenPhoto(x.photo); })){ exLibHealAsked = true; try{ syncNow(true); }catch(e){} }
   document.getElementById("exlibGrid").innerHTML = list.map(function(x){
     var xc = exColor(x.kind);
     return '<button type="button" class="exlib-card" style="--c:' + xc + ';--t:' + exTint(xc, 0.16) + '" data-exopen="' + escHtml(x.id) + '"><div class="ph"' + (x.photo ? ' style="background-image:url(' + x.photo + ')"' : '') + '>' + (x.photo ? '' : '🏋️') + '</div><div class="nm">' + escHtml(x.name) + '</div><div class="gp">' + escHtml(x.kind === "exercise" ? (x.group || "Non classé") : exKindLabel(x.kind) + (x.group ? " · " + x.group : "")) + '</div></button>';
@@ -11914,8 +11959,7 @@ function exfOpen(kind, name, id){
     document.getElementById("exfView").innerHTML = h || (ro ? '<div class="exf-sec"><div style="color:var(--muted);">Pas encore de description pour cet exercice.</div></div>' : "");
   }
   exfPhotoShow();
-  var sm = document.getElementById("exfSyncMsg"), sp = (!exIsAthBuild() && it && it.photo) ? exSyncPending(it) : null;
-  sm.hidden = sp === null; if(sp !== null) sm.textContent = sp ? "⏳ Photo pas encore envoyée aux autres appareils" : "✓ Photo synchronisée avec tes autres appareils";
+  var sm = document.getElementById("exfSyncMsg"); if(sm) sm.hidden = true;
   document.getElementById("exfSheet").hidden = false;
 }
 function exfClose(){ document.getElementById("exfSheet").hidden = true; }
@@ -11945,7 +11989,7 @@ document.getElementById("exfSaveBtn").addEventListener("click", function(){
   } else it = catalogAdd(kind, name, ath ? "" : document.getElementById("exfGroup").value);
   if(!it){ alert("Exercice non enregistré."); return; }
   (ath ? [["desc", "exfDesc"]] : [["desc", "exfDesc"], ["tips", "exfTips"], ["errs", "exfErrs"]]).forEach(function(f){ var v = document.getElementById(f[1]).value.trim().slice(0, 1500); if(v) it[f[0]] = v; else delete it[f[0]]; });
-  if(exf.photo) it.photo = exf.photo; else delete it.photo;
+  if(exf.photo) it.photo = exf.photo; else { delete it.photo; if(!ath) exVaultDel(it.id); }
   if(!ath){ it.group = document.getElementById("exfGroup").value; }
   else if(it.photo){ var cf = syncCfg(); cf.exAth = cf.exAth || {}; cf.exAth[it.id] = 1; syncSave(cf); }
   saveData(); exfClose(); exRefreshViews();
@@ -11953,7 +11997,7 @@ document.getElementById("exfSaveBtn").addEventListener("click", function(){
 document.getElementById("exfDelBtn").addEventListener("click", function(){
   var it = exCatalog().find(function(x){ return x.id === exf.id; });
   if(!it || !confirm("Retirer « " + it.name + " » de la bibliothèque ? Les séances déjà enregistrées gardent leur exercice.")) return;
-  addTombstone("exerciseCatalog", it.id);
+  addTombstone("exerciseCatalog", it.id); exVaultDel(it.id);
   state.exerciseCatalog = exCatalog().filter(function(x){ return x.id !== it.id; });
   saveData(); exfClose(); exRefreshViews();
 });
