@@ -2071,6 +2071,7 @@
     <div class="sheet-head"><h3 id="exfTitle">Fiche exercice</h3><button type="button" class="icon-btn" id="exfCloseBtn" aria-label="Fermer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="sheet-body">
       <div class="exf-photo" id="exfPhotoBox"></div>
+      <div id="exfSyncMsg" class="tc-sub" style="text-align:center; margin:-2px 0 8px;" hidden></div>
       <div id="exfEdit">
         <div class="chip-row" style="margin-bottom:8px; justify-content:center;"><label class="chip-btn exf-btn" for="exfFile" style="cursor:pointer;">📷 Prendre / choisir une photo</label><input type="file" id="exfFile" accept="image/*" hidden><button type="button" class="chip-btn exf-btn" id="exfNoPhoto">Retirer la photo</button></div>
         <div id="exfNewRow"><div class="fl">Nom</div><input id="exfName" maxlength="80" autocomplete="off" placeholder="Ex. Soulevé de terre roumain">
@@ -11854,6 +11855,10 @@ function exDoRename(it, nn){
   try{ exUnhide(kind, nn); }catch(e){}
   return ni;
 }
+function exSyncPending(it){
+  var c = syncCfg(); if(!c.url || !c.token) return null;
+  return (c.pushed || {})["exerciseCatalog:" + it.id] !== (it._sig || "");
+}
 function renderExLib(){
   var q = normTxt(document.getElementById("exlibSearch").value);
   var sel = document.getElementById("exlibGroup");
@@ -11868,7 +11873,10 @@ function renderExLib(){
     if(exlibGroup === "__none" ? !!x.group : (exlibGroup && x.group !== exlibGroup)) return false;
     return !q || normTxt(x.name).indexOf(q) !== -1;
   }).sort(function(a, b){ return a.name.localeCompare(b.name); });
-  document.getElementById("exlibCount").textContent = list.length + " exercice" + (list.length > 1 ? "s" : "") + (exIsAthBuild() ? "" : " · touche un exercice pour ajouter sa photo et sa description");
+  var pend = exIsAthBuild() ? 0 : exCatalog().filter(function(x){ return x.photo && exSyncPending(x) === true; }).length;
+  var cntEl = document.getElementById("exlibCount");
+  cntEl.textContent = list.length + " exercice" + (list.length > 1 ? "s" : "") + (exIsAthBuild() ? "" : " · touche un exercice pour ajouter sa photo et sa description");
+  if(pend){ cntEl.appendChild(document.createElement("br")); var sb = document.createElement("button"); sb.type = "button"; sb.className = "chip-btn"; sb.style.marginTop = "6px"; sb.textContent = "⏳ " + pend + " photo" + (pend > 1 ? "s" : "") + " pas encore envoyée" + (pend > 1 ? "s" : "") + " — envoyer maintenant"; sb.addEventListener("click", function(){ sb.textContent = "Envoi en cours…"; try{ syncNow(true); }catch(e){} setTimeout(renderExLib, 6000); }); cntEl.appendChild(sb); }
   document.getElementById("exlibGrid").innerHTML = list.map(function(x){
     var xc = exColor(x.kind);
     return '<button type="button" class="exlib-card" style="--c:' + xc + ';--t:' + exTint(xc, 0.16) + '" data-exopen="' + escHtml(x.id) + '"><div class="ph"' + (x.photo ? ' style="background-image:url(' + x.photo + ')"' : '') + '>' + (x.photo ? '' : '🏋️') + '</div><div class="nm">' + escHtml(x.name) + '</div><div class="gp">' + escHtml(x.kind === "exercise" ? (x.group || "Non classé") : exKindLabel(x.kind) + (x.group ? " · " + x.group : "")) + '</div></button>';
@@ -11903,6 +11911,8 @@ function exfOpen(kind, name, id){
     document.getElementById("exfView").innerHTML = h || (ro ? '<div class="exf-sec"><div style="color:var(--muted);">Pas encore de description pour cet exercice.</div></div>' : "");
   }
   exfPhotoShow();
+  var sm = document.getElementById("exfSyncMsg"), sp = (!exIsAthBuild() && it && it.photo) ? exSyncPending(it) : null;
+  sm.hidden = sp === null; if(sp !== null) sm.textContent = sp ? "⏳ Photo pas encore envoyée aux autres appareils" : "✓ Photo synchronisée avec tes autres appareils";
   document.getElementById("exfSheet").hidden = false;
 }
 function exfClose(){ document.getElementById("exfSheet").hidden = true; }
