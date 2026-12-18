@@ -11828,14 +11828,14 @@ function exPhotoFromFile(file, cb){
     var img = new Image();
     img.onerror = function(){ cb(null); };
     img.onload = function(){
-      var M = 720, out = "";
+      var M = 600, out = "";
       for(var pass = 0; pass < 4; pass++){
         var k = Math.min(1, M / Math.max(img.naturalWidth, img.naturalHeight));
         var cv = document.createElement("canvas"); cv.width = Math.max(1, Math.round(img.naturalWidth * k)); cv.height = Math.max(1, Math.round(img.naturalHeight * k));
         var cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(img, 0, 0, cv.width, cv.height);
-        var q = 0.8; out = cv.toDataURL("image/jpeg", q);
-        while(out.length > 90000 && q > 0.45){ q -= 0.07; out = cv.toDataURL("image/jpeg", q); }
-        if(out.length <= 90000) break;
+        var q = 0.75; out = cv.toDataURL("image/jpeg", q);
+        while(out.length > 60000 && q > 0.45){ q -= 0.07; out = cv.toDataURL("image/jpeg", q); }
+        if(out.length <= 60000) break;
         M = Math.round(M * 0.8);
       }
       cb(out.length <= 150000 ? out : null);
@@ -12008,7 +12008,7 @@ function syncSave(c){ try{ localStorage.setItem(SYNC_KEY, JSON.stringify(c)); }c
 function syncNormUrl(u){ u = String(u || "").trim().replace(/\/+$/, ""); if(u && !/^https?:\/\//i.test(u)) u = "https://" + u; return u; }
 function syncUrlOk(u){ try{ var x = new URL(u); return x.protocol === "https:" || x.hostname === "localhost" || x.hostname === "127.0.0.1"; }catch(e){ return false; } }
 async function syncFetch(c, path, method, body){
-  var ctrl = new AbortController(), t = setTimeout(function(){ ctrl.abort(); }, 25000);
+  var ctrl = new AbortController(), t = setTimeout(function(){ ctrl.abort(); }, method === "POST" ? 90000 : 40000);
   try{
     var headers = { "Content-Type": "application/json" };
     if(c.token) headers.Authorization = "Bearer " + c.token;
@@ -12042,7 +12042,7 @@ async function syncRefreshMe(c){
 async function syncPull(c){
   var since = c.lastRev || 0, docs = [], maxRev = since, guard = 0;
   while(guard++ < 400){
-    var r = await syncFetch(c, "/api/sync?since=" + since + "&limit=100");
+    var r = await syncFetch(c, "/api/sync?since=" + since + "&limit=30");
     if(r.status === 401) throw { auth: true };
     if(r.status !== 200) throw new Error((r.json && r.json.message) || ("Erreur du serveur (" + r.status + ")"));
     var d = (r.json && r.json.docs) || [];
@@ -12262,7 +12262,7 @@ async function syncPush(c){
   var rejected = 0, i = 0;
   while(i < docs.length){
     var batch = [], size = 0;
-    while(i < docs.length && batch.length < 50 && size < 6000000){ size += JSON.stringify(docs[i].doc).length; batch.push(docs[i++]); }
+    while(i < docs.length && batch.length < 50 && size < 500000){ size += JSON.stringify(docs[i].doc).length; batch.push(docs[i++]); }
     var r = await syncFetch(c, "/api/sync", "POST", { docs: batch.map(function(b){ return b.doc; }) });
     if(r.status === 401) throw { auth: true };
     if(r.status !== 200) throw new Error((r.json && r.json.message) || ("Erreur du serveur (" + r.status + ")"));
