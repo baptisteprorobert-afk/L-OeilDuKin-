@@ -969,6 +969,18 @@
   /* ---------- neurodynamique, fonctionnel, mode édition ---------- */
   .cal-star{ color:#f5a623; font-size:13px; line-height:1; }
   .ex-tile.star{ background:#f4f5f7 !important; color:#f5a623 !important; font-size:20px; }
+  .ex-thumb{ width:44px; height:44px; border-radius:12px; object-fit:cover; flex-shrink:0; border:1px solid var(--border); background:#f4f5f7; display:block; }
+  .exlib-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin-top:10px; }
+  .exlib-card{ border:1px solid var(--border); border-radius:14px; background:var(--surface); overflow:hidden; cursor:pointer; text-align:left; padding:0; display:flex; flex-direction:column; font:inherit; color:inherit; }
+  .exlib-card .ph{ aspect-ratio:4/3; background:#f1f3f6 center/cover no-repeat; display:flex; align-items:center; justify-content:center; color:#b3bac6; font-size:30px; }
+  .exlib-card .nm{ font-weight:600; font-size:13.5px; padding:8px 10px 2px; }
+  .exlib-card .gp{ font-size:11.5px; color:var(--muted); padding:0 10px 9px; }
+  .exf-photo{ width:100%; aspect-ratio:4/3; background:#f1f3f6 center/contain no-repeat; border-radius:14px; margin-bottom:10px; display:flex; align-items:center; justify-content:center; color:#b3bac6; font-size:40px; }
+  .exf-sec{ margin:12px 0 0; } .exf-sec b{ display:block; font-size:12.5px; color:var(--muted); margin-bottom:3px; text-transform:uppercase; letter-spacing:.03em; }
+  .exf-sec div{ font-size:15px; line-height:1.45; white-space:pre-wrap; }
+  #exlibSearch, #exlibGroup, #exfSheet input:not([type=file]), #exfSheet textarea, #exfSheet select{ width:100%; max-width:none; box-sizing:border-box; min-height:44px; border:1px solid var(--border); border-radius:12px; padding:10px 12px; background:var(--surface); font:inherit; font-size:15px; color:var(--text); }
+  #exfSheet textarea{ resize:vertical; line-height:1.4; }
+
   .chip-tools{ flex-basis:100%; display:flex; justify-content:flex-end; }
   .chip-edit{ border:1px solid var(--border); background:var(--surface); color:var(--muted); border-radius:999px; min-height:34px; padding:0 14px; font-size:13px; font-weight:600; }
   .chip-edit.on{ background:#fff4e0; color:#8a5200; border-color:#f5c26b; }
@@ -1066,6 +1078,7 @@
       <button data-appmode="profils"><svg class="nav-ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17.5" cy="9.5" r="2.4"/><path d="M16.5 14.2c2.3.2 3.7 1.7 4.2 4"/></svg><span>Profils</span></button>
       <button data-appmode="leaderboard"><svg class="nav-ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M5 4H3v2a3 3 0 0 0 3 3M19 4h2v2a3 3 0 0 1-3 3"/></svg><span>Classement</span></button>
       <button data-appmode="stats"><svg class="nav-ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>Statistiques</span></button>
+      <button data-appmode="exercices"><svg class="nav-ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span>Exercices</span></button>
     </div>
     <div style="margin-top:auto; display:flex; flex-direction:column; gap:8px;">
       <button class="rail-more" id="railMoreBtn" type="button" aria-label="Plus : exporter, importer, réglages"><i class="rm-ic" aria-hidden="true" style="position:relative;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span id="railSyncDot" class="sync-dot"></span></i><span>Plus</span></button>
@@ -1104,6 +1117,15 @@
       <h2 style="margin:0 0 4px;">📊 Statistiques de l'agenda</h2>
       <div class="chip-row" id="stPeriod" style="margin:10px 0 14px;"></div>
       <div id="stBody"></div>
+    </div>
+
+    <div id="exlibView" hidden>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 10px;"><h2 style="margin:0;">🏋️ Exercices</h2><button type="button" class="btn-primary" id="exlibAddBtn" style="min-height:40px;">+ Nouvel</button></div>
+      <input type="search" id="exlibSearch" placeholder="Rechercher un exercice…" autocomplete="off">
+      <div class="chip-row" id="exlibKinds" style="margin:10px 0 6px;"><button type="button" class="chip-btn on" data-exk="all">Tous</button><button type="button" class="chip-btn" data-exk="exercise">Exercices</button><button type="button" class="chip-btn" data-exk="stretching">Étirements</button><button type="button" class="chip-btn" data-exk="isometric">Isométrie</button></div>
+      <select id="exlibGroup" aria-label="Groupe musculaire" style="max-width:260px;"></select>
+      <div class="tc-sub" id="exlibCount" style="margin-top:8px;"></div>
+      <div class="exlib-grid" id="exlibGrid"></div>
     </div>
 
     <div id="leaderboardView" hidden>
@@ -1417,7 +1439,7 @@
 <div id="exSheet" class="sheet-overlay" hidden>
   <div class="sheet" role="dialog" aria-label="Exercice">
     <div class="sheet-handle"></div>
-    <div class="sheet-head"><h3 id="exSheetTitle">Nouvel exercice</h3><span class="hd-right"><button type="button" class="gear-btn hd" id="exParamBtn" aria-label="Paramètres de l'exercice" title="Paramètres"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><button type="button" class="icon-btn" id="closeExSheetBtn" aria-label="Fermer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>
+    <div class="sheet-head"><h3 id="exSheetTitle">Nouvel exercice</h3><span class="hd-right"><button type="button" class="gear-btn hd" id="exInfoBtn" aria-label="Fiche de l'exercice" title="Info sur l'exercice" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button><button type="button" class="gear-btn hd" id="exParamBtn" aria-label="Paramètres de l'exercice" title="Paramètres"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><button type="button" class="icon-btn" id="closeExSheetBtn" aria-label="Fermer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>
     <div class="sheet-body">
       <div class="segmented" id="dayKindGrid">
         <div class="type-card selected" data-kind="exercise">Exercice</div>
@@ -2024,6 +2046,27 @@
 </div>
 
 <!-- Bibliothèque d'exercices -->
+<div id="exfSheet" class="sheet-overlay" style="z-index:100;" hidden>
+  <div class="sheet" role="dialog" aria-label="Fiche de l'exercice">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head"><h3 id="exfTitle">Fiche exercice</h3><button type="button" class="icon-btn" id="exfCloseBtn" aria-label="Fermer">✕</button></div>
+    <div class="sheet-body">
+      <div class="exf-photo" id="exfPhotoBox"></div>
+      <div id="exfEdit">
+        <div class="chip-row" style="margin-bottom:8px;"><label class="chip-btn" for="exfFile" style="cursor:pointer;">📷 Prendre / choisir une photo</label><input type="file" id="exfFile" accept="image/*" hidden><button type="button" class="chip-btn" id="exfNoPhoto">Retirer la photo</button></div>
+        <div id="exfNewRow"><div class="fl">Nom</div><input id="exfName" maxlength="80" autocomplete="off" placeholder="Ex. Soulevé de terre roumain">
+          <div class="fl">Type</div><select id="exfKind"><option value="exercise">Exercice</option><option value="stretching">Étirement</option><option value="isometric">Isométrie</option></select></div>
+        <div class="exf-kine"><div class="fl">Groupe musculaire</div><select id="exfGroup"></select></div>
+        <div class="fl">Description</div><textarea id="exfDesc" rows="3" maxlength="1500" placeholder="Ce que c'est, comment le réaliser en quelques phrases"></textarea>
+        <div class="exf-kine"><div class="fl">Points clés d'exécution</div><textarea id="exfTips" rows="3" maxlength="1500" placeholder="Un point par ligne"></textarea>
+        <div class="fl">Erreurs fréquentes</div><textarea id="exfErrs" rows="3" maxlength="1500" placeholder="Un point par ligne"></textarea></div>
+      </div>
+      <div id="exfView"></div>
+    </div>
+    <div class="sheet-foot"><button type="button" class="btn-primary btn-lg" id="exfSaveBtn">Enregistrer</button><button type="button" class="btn-ghost" id="exfDelBtn" style="margin-top:6px;">Supprimer de la banque</button></div>
+  </div>
+</div>
+
 <div id="exMgrOverlay" class="modal-overlay" hidden>
   <div class="modal-box wide">
     <div class="modal-header"><h2>Mes exercices (tous patients)</h2><button class="btn-ghost" id="exMgrCloseBtn">Fermer</button></div>
@@ -2984,6 +3027,7 @@ function renderAll(){
   document.getElementById("todayView").hidden = true;
   document.getElementById("agendaView").hidden = true;
   document.getElementById("statsView").hidden = true;
+  document.getElementById("exlibView").hidden = true;
 
   if(appMode === 'today'){
     document.getElementById("todayView").hidden = false;
@@ -3000,6 +3044,12 @@ function renderAll(){
   if(appMode === 'agenda'){
     document.getElementById("agendaView").hidden = false;
     renderAgenda();
+    return;
+  }
+  if(appMode === 'exercices'){
+    if(!isAutonomous() && !exIsAthBuild()) catalogMigrate();
+    document.getElementById("exlibView").hidden = false;
+    renderExLib();
     return;
   }
   if(appMode === 'stats'){
@@ -6290,7 +6340,7 @@ function renderDayEntriesList(){
       : (noRpe ? '' : '<button type="button" class="rpe-pill' + (hasRpe ? '' : ' missing') + '" data-rpeentry="' + e.id + '" aria-label="' + (hasRpe ? 'Modifier ' : 'Ajouter ') + (isEx ? 'le RIR' : 'le RPE') + '">' + pillTxt + '</button>');
     return '<div class="ex-card' + (future ? ' planned' : '') + '" role="button" tabindex="0" data-editentry="' + e.id + '">' +
       (e.kind === 'neuro' ? '<div class="ex-tile star" aria-label="Neurodynamique">★</div>' : '<div class="ex-tile" style="background:' + color + ';color:' + (future ? color : textOn(color)) + ';">' + (i + 1) + '</div>') +
-      '<div class="ex-main"><div class="ex-name">' + escHtml(name) + '</div><div class="ex-detail">' + detail + '</div><div class="ex-sub">' + sub + '</div>' + (prm ? '<div class="ex-prm">⚙ ' + escHtml(prm) + '</div>' : '') + '</div>' + right + '</div>';
+      exThumbHtml(e) + '<div class="ex-main"><div class="ex-name">' + escHtml(name) + '</div><div class="ex-detail">' + detail + '</div><div class="ex-sub">' + sub + '</div>' + (prm ? '<div class="ex-prm">⚙ ' + escHtml(prm) + '</div>' : '') + '</div>' + right + '</div>';
   }).join("");
 }
 
@@ -7087,6 +7137,7 @@ function prmRefreshBtn(){
   var has = prmHas(exParams) && !b.hidden;
   b.classList.toggle("on", has);
   s.textContent = has ? prmSummary(exParams, parseFloat(document.getElementById("exReps").value) || 0) : "";
+  try{ exInfoRefresh(); }catch(e){}
 }
 function prmKindUi(){ prmRefreshBtn(); }
 function prmOn(sel, attr, val){ document.querySelectorAll(sel).forEach(function(c){ c.classList.toggle("on", c.dataset[attr] === val); }); }
@@ -8634,6 +8685,8 @@ function normalizeState(o){
     var okK = { exercise: 1, stretching: 1, isometric: 1 };
     o.exerciseCatalog = o.exerciseCatalog.filter(function(x){ return x && typeof x === "object" && typeof x.name === "string" && x.name.trim() && okK[x.kind]; }).map(function(x){
       return { id: (typeof x.id === "string" && x.id) ? x.id : "x" + fnvHash(x.kind + "|" + normTxt(x.name)), kind: x.kind, name: x.name.trim().slice(0, 80), group: typeof x.group === "string" ? x.group.slice(0, 60) : "",
+        photo: (typeof x.photo === "string" && x.photo.indexOf("data:image/") === 0 && x.photo.length < 200000) ? x.photo : undefined,
+        desc: typeof x.desc === "string" && x.desc ? x.desc.slice(0, 1500) : undefined, tips: typeof x.tips === "string" && x.tips ? x.tips.slice(0, 1500) : undefined, errs: typeof x.errs === "string" && x.errs ? x.errs.slice(0, 1500) : undefined,
         updatedAt: typeof x.updatedAt === "string" ? x.updatedAt : undefined, _sig: typeof x._sig === "string" ? x._sig : undefined };
     });
   }
@@ -11692,6 +11745,153 @@ document.getElementById("exMgrBody").addEventListener("click", function(e){
 });
 
 /* ============================================================
+   ONGLET EXERCICES : banque complète + fiches (photo, description, consignes)
+   ============================================================ */
+var exlibKind = "all", exlibGroup = "", exf = { id: null, kind: "exercise", name: "", photo: "" };
+function exIsAthBuild(){ return typeof window.__athSync === "function"; }
+function exCatItem(kind, name){
+  if(!name) return null;
+  var it = catalogFind(kind, name); if(it) return it;
+  var n = normTxt(name); return exCatalog().find(function(x){ return normTxt(x.name) === n; }) || null;
+}
+function exAthCanEdit(it){
+  if(!exIsAthBuild()) return true;
+  if(!it || !it.photo) return true;
+  var c = syncCfg(); return !!(c.exAth && c.exAth[it.id]);
+}
+function exHasInfo(it){ return !!(it && (it.photo || it.desc || it.tips || it.errs)); }
+function exThumbHtml(e){
+  if(["exercise", "stretching", "isometric"].indexOf(e.kind) === -1) return "";
+  var it = exCatItem(e.kind, e.name);
+  return (it && it.photo) ? '<img class="ex-thumb" src="' + it.photo + '" alt="" loading="lazy">' : "";
+}
+function exNameInput(kind){ return document.getElementById(kind === "stretching" ? "stretchName" : kind === "isometric" ? "isoName" : "exName"); }
+function exInfoRefresh(){
+  var b = document.getElementById("exInfoBtn"); if(!b) return;
+  var ok = dayKind === "exercise" || dayKind === "stretching" || dayKind === "isometric";
+  var inp = ok ? exNameInput(dayKind) : null, nm = inp ? inp.value.trim() : "";
+  var it = nm ? exCatItem(dayKind, nm) : null, has = exHasInfo(it);
+  b.hidden = !(ok && nm && (exIsAthBuild() ? (has || exAthCanEdit(it)) : true));
+  b.classList.toggle("on", has);
+}
+["exName", "stretchName", "isoName"].forEach(function(id){ document.getElementById(id).addEventListener("input", function(){ try{ exInfoRefresh(); }catch(e){} }); });
+function exPhotoFromFile(file, cb){
+  var fr = new FileReader();
+  fr.onerror = function(){ cb(null); };
+  fr.onload = function(){
+    var img = new Image();
+    img.onerror = function(){ cb(null); };
+    img.onload = function(){
+      var M = 720, out = "";
+      for(var pass = 0; pass < 4; pass++){
+        var k = Math.min(1, M / Math.max(img.naturalWidth, img.naturalHeight));
+        var cv = document.createElement("canvas"); cv.width = Math.max(1, Math.round(img.naturalWidth * k)); cv.height = Math.max(1, Math.round(img.naturalHeight * k));
+        var cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(img, 0, 0, cv.width, cv.height);
+        var q = 0.8; out = cv.toDataURL("image/jpeg", q);
+        while(out.length > 90000 && q > 0.45){ q -= 0.07; out = cv.toDataURL("image/jpeg", q); }
+        if(out.length <= 90000) break;
+        M = Math.round(M * 0.8);
+      }
+      cb(out.length <= 150000 ? out : null);
+    };
+    img.src = fr.result;
+  };
+  fr.readAsDataURL(file);
+}
+function exKindLabel(k){ return k === "stretching" ? "Étirement" : k === "isometric" ? "Isométrie" : "Exercice"; }
+function renderExLib(){
+  var q = normTxt(document.getElementById("exlibSearch").value);
+  var sel = document.getElementById("exlibGroup");
+  if(!sel.options.length || sel.dataset.built !== "1"){
+    sel.innerHTML = '<option value="">Tous les groupes</option>' + TRAIN_GROUPS.map(function(g){ return '<option value="' + escHtml(g) + '">' + escHtml(g) + '</option>'; }).join("") + '<option value="__none">Non classé</option>';
+    sel.dataset.built = "1";
+  }
+  sel.value = exlibGroup;
+  document.querySelectorAll("#exlibKinds [data-exk]").forEach(function(b){ b.classList.toggle("on", b.dataset.exk === exlibKind); });
+  var list = exCatalog().filter(function(x){
+    if(exlibKind !== "all" && x.kind !== exlibKind) return false;
+    if(exlibGroup === "__none" ? !!x.group : (exlibGroup && x.group !== exlibGroup)) return false;
+    return !q || normTxt(x.name).indexOf(q) !== -1;
+  }).sort(function(a, b){ return a.name.localeCompare(b.name); });
+  document.getElementById("exlibCount").textContent = list.length + " exercice" + (list.length > 1 ? "s" : "") + (exIsAthBuild() ? "" : " · touche un exercice pour ajouter sa photo et sa description");
+  document.getElementById("exlibGrid").innerHTML = list.map(function(x){
+    return '<button type="button" class="exlib-card" data-exopen="' + escHtml(x.id) + '"><div class="ph"' + (x.photo ? ' style="background-image:url(' + x.photo + ')"' : '') + '>' + (x.photo ? '' : '🏋️') + '</div><div class="nm">' + escHtml(x.name) + '</div><div class="gp">' + escHtml(x.kind === "exercise" ? (x.group || "Non classé") : exKindLabel(x.kind) + (x.group ? " · " + x.group : "")) + '</div></button>';
+  }).join("") || '<div class="tc-sub" style="grid-column:1/-1;">' + (q || exlibGroup || exlibKind !== "all" ? "Aucun exercice ne correspond." : "Aucun exercice dans la banque pour l'instant.") + '</div>';
+  document.getElementById("exlibAddBtn").hidden = exIsAthBuild();
+}
+function exfPhotoShow(){
+  var box = document.getElementById("exfPhotoBox");
+  box.style.backgroundImage = exf.photo ? 'url(' + exf.photo + ')' : "";
+  box.textContent = exf.photo ? "" : "🏋️";
+  box.hidden = exIsAthBuild() && !exf.photo && !exAthCanEdit(exCatalog().find(function(x){ return x.id === exf.id; }) || null);
+}
+function exfOpen(kind, name, id){
+  var it = id ? exCatalog().find(function(x){ return x.id === id; }) : exCatItem(kind, name);
+  var ro = exIsAthBuild() && !exAthCanEdit(it), athEd = exIsAthBuild() && !ro;
+  exf = { id: it ? it.id : null, kind: it ? it.kind : (kind || "exercise"), name: it ? it.name : (name || ""), photo: (it && it.photo) || "" };
+  document.getElementById("exfTitle").textContent = exf.name || "Nouvel exercice";
+  var sg = document.getElementById("exfGroup");
+  sg.innerHTML = '<option value="">Non classé</option>' + TRAIN_GROUPS.map(function(g){ return '<option value="' + escHtml(g) + '">' + escHtml(g) + '</option>'; }).join("");
+  sg.value = (it && it.group) || "";
+  document.getElementById("exfName").value = exf.name; document.getElementById("exfKind").value = exf.kind;
+  document.getElementById("exfNewRow").hidden = !!exf.id || athEd;
+  document.querySelectorAll("#exfSheet .exf-kine").forEach(function(x){ x.hidden = exIsAthBuild(); });
+  document.getElementById("exfDesc").value = (it && it.desc) || ""; document.getElementById("exfTips").value = (it && it.tips) || ""; document.getElementById("exfErrs").value = (it && it.errs) || "";
+  document.getElementById("exfEdit").hidden = ro; document.getElementById("exfView").hidden = !(ro || athEd);
+  document.getElementById("exfSaveBtn").hidden = ro; document.getElementById("exfDelBtn").hidden = exIsAthBuild() || !exf.id;
+  if(ro || athEd){
+    var h = '';
+    if(it && it.group) h += '<div class="exf-sec"><div style="color:var(--muted);font-size:13px;">' + escHtml(it.group) + '</div></div>';
+    [["Description", ro && it && it.desc], ["Points clés d'exécution", it && it.tips], ["Erreurs fréquentes", it && it.errs]].forEach(function(s){ if(s[1]) h += '<div class="exf-sec"><b>' + s[0] + '</b><div>' + escHtml(s[1]) + '</div></div>'; });
+    document.getElementById("exfView").innerHTML = h || (ro ? '<div class="exf-sec"><div style="color:var(--muted);">Pas encore de description pour cet exercice.</div></div>' : "");
+  }
+  exfPhotoShow();
+  document.getElementById("exfSheet").hidden = false;
+}
+function exfClose(){ document.getElementById("exfSheet").hidden = true; }
+function exRefreshViews(){
+  try{ if(appMode === "exercices") renderExLib(); }catch(e){}
+  try{ exInfoRefresh(); }catch(e){}
+  try{ var l = document.getElementById("dayEntriesList"); if(l && l.offsetParent && typeof dayModalDate !== "undefined" && dayModalDate) renderDayEntriesList(); }catch(e){}
+}
+document.getElementById("exfCloseBtn").addEventListener("click", exfClose);
+document.getElementById("exfSheet").addEventListener("click", function(e){ if(e.target === this) exfClose(); });
+document.getElementById("exfFile").addEventListener("change", function(){
+  var f = this.files && this.files[0]; this.value = "";
+  if(!f) return;
+  exPhotoFromFile(f, function(d){ if(!d){ alert("Cette photo n'a pas pu être lue. Essaie-en une autre."); return; } exf.photo = d; exfPhotoShow(); });
+});
+document.getElementById("exfNoPhoto").addEventListener("click", function(){ exf.photo = ""; exfPhotoShow(); });
+document.getElementById("exfSaveBtn").addEventListener("click", function(){
+  var name = exf.id ? exf.name : document.getElementById("exfName").value.trim();
+  if(!name){ alert("Donne un nom à l'exercice."); return; }
+  var kind = exf.id ? exf.kind : document.getElementById("exfKind").value;
+  var ath = exIsAthBuild();
+  var it = catalogAdd(kind, name, ath ? "" : document.getElementById("exfGroup").value);
+  if(!it){ alert("Exercice non enregistré."); return; }
+  (ath ? [["desc", "exfDesc"]] : [["desc", "exfDesc"], ["tips", "exfTips"], ["errs", "exfErrs"]]).forEach(function(f){ var v = document.getElementById(f[1]).value.trim().slice(0, 1500); if(v) it[f[0]] = v; else delete it[f[0]]; });
+  if(exf.photo) it.photo = exf.photo; else delete it.photo;
+  if(!ath){ var gv = document.getElementById("exfGroup").value; if(!gv && it.group && exf.id) it.group = ""; }
+  else if(it.photo){ var cf = syncCfg(); cf.exAth = cf.exAth || {}; cf.exAth[it.id] = 1; syncSave(cf); }
+  saveData(); exfClose(); exRefreshViews();
+});
+document.getElementById("exfDelBtn").addEventListener("click", function(){
+  var it = exCatalog().find(function(x){ return x.id === exf.id; });
+  if(!it || !confirm("Retirer « " + it.name + " » de la bibliothèque ? Les séances déjà enregistrées gardent leur exercice.")) return;
+  addTombstone("exerciseCatalog", it.id);
+  state.exerciseCatalog = exCatalog().filter(function(x){ return x.id !== it.id; });
+  saveData(); exfClose(); exRefreshViews();
+});
+document.getElementById("exInfoBtn").addEventListener("click", function(){
+  var inp = exNameInput(dayKind); exfOpen(dayKind, inp ? inp.value.trim() : "");
+});
+document.getElementById("exlibSearch").addEventListener("input", renderExLib);
+document.getElementById("exlibGroup").addEventListener("change", function(){ exlibGroup = this.value; renderExLib(); });
+document.getElementById("exlibKinds").addEventListener("click", function(e){ var b = e.target.closest("[data-exk]"); if(!b) return; exlibKind = b.dataset.exk; renderExLib(); });
+document.getElementById("exlibGrid").addEventListener("click", function(e){ var b = e.target.closest("[data-exopen]"); if(b) exfOpen(null, "", b.dataset.exopen); });
+document.getElementById("exlibAddBtn").addEventListener("click", function(){ exfOpen(exlibKind === "all" ? "exercise" : exlibKind, ""); });
+
+/* ============================================================
    SYNCHRONISATION AVEC LE SERVEUR (envoi + réception, le plus récent gagne)
    ============================================================ */
 var SYNC_KEY = "horusSync_v1", syncRunning = false, syncTimer = null, syncRenderPending = false;
@@ -11831,6 +12031,13 @@ function athApply(c, docs){
     athRemoveTrain(p, eid, !!data.takeover);
     ne.athSig = athSigOf(ne);
     (p.program.entries[date] = p.program.entries[date] || []).push(ne);
+    if(typeof data.exPhoto === "string" && data.exPhoto.indexOf("data:image/") === 0 && data.exPhoto.length < 200000 && ["exercise", "stretching", "isometric"].indexOf(ne.kind) !== -1){
+      var ci = catalogAdd(ne.kind, ne.name, ne.group || "");
+      if(ci){
+        if(!ci.photo){ ci.photo = data.exPhoto; changed = true; }
+        if(!ci.desc && typeof data.exDesc === "string" && data.exDesc.trim()){ ci.desc = data.exDesc.trim().slice(0, 1500); changed = true; }
+      }
+    }
     c.ath[d.id] = { pid: p.id, eid: eid }; c.pushed["ath:" + d.id] = ne.athSig + "@" + date; changed = true;
   });
   syncSave(c);
@@ -11861,10 +12068,17 @@ function athCollectPush(c, out){
     }
     var sig = athSigOf(f.entry), sigD = rec.testId ? sig : sig + "@" + f.date, cp = c.pushed["ath:" + docId];
     if(cp === sig && sigD !== sig){ c.pushed["ath:" + docId] = cp = sigD; }
+    var xi = null;
+    if(!rec.testId && c.exAth && ["exercise", "stretching", "isometric"].indexOf(f.entry.kind) !== -1){
+      var cit = exCatItem(f.entry.kind, f.entry.name);
+      if(cit && cit.photo && c.exAth[cit.id]) xi = cit;
+    }
+    if(xi) sigD += "#" + fnvHash(xi.photo + "|" + (xi.desc || ""));
     if(cp === sigD) return;
     var doc = { id: docId, patientId: rec.pid, by: ATH_BY, kind: rec.testId ? "test" : "train", date: f.date, entry: athClean(f.entry) };
     if(rec.testId) doc.testId = rec.testId;
     if(rec.take) doc.takeover = true;
+    if(xi){ doc.exPhoto = xi.photo; if(xi.desc) doc.exDesc = xi.desc; }
     if(rec.def) doc.testDef = rec.def;
     out.push({ key: "ath:" + docId, sig: sigD, doc: { c: "athEntries", id: docId, data: doc, updatedAt: athStamp(c, docId, now) } });
     f.entry.athSig = sig;
