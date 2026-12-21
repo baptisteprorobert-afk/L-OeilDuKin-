@@ -1066,6 +1066,20 @@
   .rat-inputs{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
   .rat-inputs input[type="number"]{ width:84px; min-height:40px; border:1px solid var(--border); border-radius:10px; padding:0 8px; font-size:16px; }
   .rat-add select, .rat-add input[type="text"]{ width:100%; min-height:44px; border:1px solid var(--border); border-radius:10px; padding:0 10px; font-size:16px; margin:4px 0 8px; box-sizing:border-box; }
+
+  .msg-thread{ display:flex; flex-direction:column; gap:8px; padding:4px 0; }
+  .msg-b{ max-width:84%; padding:9px 12px; border-radius:16px; font-size:15px; line-height:1.35; word-wrap:break-word; white-space:pre-wrap; background:#eef0f3; color:#111; align-self:flex-start; }
+  .msg-b.me{ align-self:flex-end; background:var(--blue,#2563eb); color:#fff; }
+  .msg-b .mt{ display:block; font-size:11px; opacity:.65; margin-top:3px; white-space:normal; }
+  .msg-card{ display:flex; gap:10px; align-items:center; margin-top:6px; padding:8px; border-radius:12px; background:rgba(255,255,255,.85); color:#111; border:1px solid #dfe3ea; cursor:pointer; white-space:normal; }
+  .msg-card .th{ width:52px; height:52px; border-radius:10px; background:#eef2f7 center/cover no-repeat; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:22px; }
+  .msg-card b{ display:block; font-size:14px; }
+  .msg-badge{ display:inline-block; min-width:18px; padding:0 5px; margin-left:6px; border-radius:9px; background:#dc2626; color:#fff; font-size:11px; line-height:18px; text-align:center; font-weight:700; }
+  #msgFab{ position:fixed; right:16px; bottom:calc(18px + env(safe-area-inset-bottom)); z-index:60; width:54px; height:54px; border-radius:27px; border:0; background:var(--blue,#2563eb); color:#fff; font-size:24px; box-shadow:0 4px 14px rgba(0,0,0,.25); }
+  #msgFab .msg-badge{ position:absolute; top:-4px; right:-4px; margin:0; }
+  .msg-pick{ display:flex; flex-direction:column; gap:6px; max-height:38vh; overflow-y:auto; }
+  .msg-pick button{ text-align:left; display:flex; gap:10px; align-items:center; padding:8px; border-radius:12px; border:1px solid #dfe3ea; background:#fff; font:inherit; }
+  .seen-btn{ margin-top:6px; }
 </style>
 </head>
 <body>
@@ -1085,6 +1099,7 @@
       <button data-appmode="leaderboard"><svg class="nav-ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M5 4H3v2a3 3 0 0 0 3 3M19 4h2v2a3 3 0 0 1-3 3"/></svg><span>Classement</span></button>
       <button data-appmode="stats"><svg class="nav-ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>Statistiques</span></button>
       <button data-appmode="exercices"><svg class="nav-ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span>Exercices</span></button>
+      <button data-appmode="messages" id="navMsgBtn"><svg class="nav-ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Messages</span></button>
     </div>
     <div style="margin-top:auto; display:flex; flex-direction:column; gap:8px;">
       <button class="rail-more" id="railMoreBtn" type="button" aria-label="Plus : exporter, importer, réglages"><i class="rm-ic" aria-hidden="true" style="position:relative;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span id="railSyncDot" class="sync-dot"></span></i><span>Plus</span></button>
@@ -1125,12 +1140,19 @@
       <div id="stBody"></div>
     </div>
 
+    <div id="msgTabView" hidden>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 10px;"><h2 style="margin:0;">💬 Messages</h2></div>
+      <div id="msgTabMsg" class="sync-msg" role="status"></div>
+      <div class="today-h">Athlètes</div><div id="msgTabAth"></div>
+      <div class="today-h" style="margin-top:14px;">Confrères</div><div id="msgTabPm"></div>
+    </div>
     <div id="exlibView" hidden>
-      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 10px;"><h2 style="margin:0;">🏋️ Exercices</h2><span style="display:flex; gap:8px;"><button type="button" class="btn-ghost" id="exlibColBtn" style="min-height:40px;" aria-label="Couleurs des exercices">🎨 Couleurs</button><button type="button" class="btn-primary" id="exlibAddBtn" style="min-height:40px;">+ Nouvel</button></span></div>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 10px;"><h2 style="margin:0;">🏋️ Exercices</h2><span style="display:flex; gap:8px;"><button type="button" class="btn-ghost" id="exlibColBtn" style="min-height:40px;" aria-label="Couleurs des exercices">🎨 Couleurs</button><button type="button" class="btn-ghost" id="exlibBankBtn" style="min-height:40px;" aria-label="Choisir la banque affichée">⚙</button><button type="button" class="btn-primary" id="exlibAddBtn" style="min-height:40px;">+ Nouvel</button></span></div>
       <input type="search" id="exlibSearch" placeholder="Rechercher un exercice…" autocomplete="off">
       <div class="chip-row" id="exlibKinds" style="margin:10px 0 6px;"><button type="button" class="chip-btn on" data-exk="all">Tous</button><button type="button" class="chip-btn" data-exk="exercise">Exercices</button><button type="button" class="chip-btn" data-exk="stretching">Étirements</button><button type="button" class="chip-btn" data-exk="isometric">Isométrie</button></div>
       <select id="exlibGroup" aria-label="Groupe musculaire" style="max-width:260px;"></select>
       <div class="tc-sub" id="exlibCount" style="margin-top:8px;"></div>
+      <div id="exlibBankBar" class="sync-status ok" style="margin-top:8px;" hidden><div id="exlibBankTxt"></div><div class="chip-row" style="margin-top:6px;"><button type="button" class="chip-btn" id="exlibBankAddAll">Tout ajouter à ma banque</button><button type="button" class="chip-btn" id="exlibBankBack">← Ma banque</button></div></div>
       <div class="exlib-grid" id="exlibGrid"></div>
     </div>
 
@@ -1248,6 +1270,7 @@
           <button class="btn-ghost" id="sharePatientBtn" title="Envoyer ce patient en fichier">Partager</button>
           <button class="btn-ghost" id="renamePatientBtn" title="Modifier le nom du patient">✎ Renommer</button>
           <button class="btn-ghost" id="openRefBtn" title="Positions de test & normes">📖 Référence</button>
+          <button class="btn-ghost" id="msgBtn" title="Messages avec cet athlète">💬 Messages</button>
           <button class="btn-ghost" id="athBtn" title="Donner un accès à cet athlète pour qu'il saisisse ses séances à distance">👤 Accès athlète</button>
           <button class="btn-ghost btn-danger" id="deletePatientBtn">Supprimer</button>
         </div>
@@ -1420,7 +1443,7 @@
       <button type="button" class="icon-btn" id="closeDayBtn" aria-label="Fermer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <div style="flex:1; min-width:0;">
         <div class="day-title" id="dayModalTitle"></div>
-        <div class="day-sub" id="dayPlanHint"></div>
+        <div class="day-sub" id="dayPlanHint"></div><button type="button" class="chip-btn seen-btn" id="daySeenBtn">👁 Marquer comme vu</button>
       </div>
     </div>
     <div class="day-body">
@@ -2052,6 +2075,43 @@
 </div>
 
 <!-- Bibliothèque d'exercices -->
+<div id="exBankSheet" class="sheet-overlay" style="z-index:100;" hidden>
+  <div class="sheet" role="dialog" aria-label="Banques d'exercices">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head"><h3>Banques d'exercices</h3><button type="button" class="icon-btn" id="exBankCloseBtn" aria-label="Fermer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="sheet-body">
+      <div class="today-h">Afficher</div>
+      <div id="exBankList"></div>
+      <div class="today-h" style="margin-top:14px;">Ma banque est partagée avec</div>
+      <div id="exBankGranted"></div>
+      <div class="sides-entry" style="margin-top:6px;"><div><input id="exBankEmail" type="email" autocapitalize="off" placeholder="E-mail du praticien" aria-label="E-mail du praticien"></div><div><button type="button" class="btn-primary" id="exBankGrantBtn" style="min-height:44px; width:100%;">Partager</button></div></div>
+      <p class="tc-sub" style="margin-top:6px;">Il voit tes photos et fiches en lecture seule et peut les ajouter à sa banque ; il ne peut rien modifier chez toi.</p>
+      <div id="exBankMsg" class="sync-msg" role="status"></div>
+    </div>
+  </div>
+</div>
+
+<div id="pmSheet" class="sheet-overlay" style="z-index:100;" hidden>
+  <div class="sheet" role="dialog" aria-label="Confrères">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head"><h3>Messages entre confrères</h3><button type="button" class="icon-btn" id="pmCloseBtn" aria-label="Fermer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="sheet-body"><div id="pmList"></div><div id="pmMsg" class="sync-msg" role="status"></div></div>
+  </div>
+</div>
+<div id="msgSheet" class="sheet-overlay" style="z-index:100;" hidden>
+  <div class="sheet" role="dialog" aria-label="Messages">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head"><h3 id="msgTitle">Messages</h3><button type="button" class="icon-btn" id="msgCloseBtn" aria-label="Fermer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="sheet-body" id="msgBody"><div class="msg-thread" id="msgThread"></div></div>
+    <div class="sheet-foot">
+      <div id="msgPick" class="msg-pick" hidden></div>
+      <div class="chip-row" id="msgActions" hidden><button type="button" class="chip-btn" id="msgRdvBtn">📅 Rappel de RDV</button><button type="button" class="chip-btn" id="msgExoBtn">🏋️ Exercice</button></div>
+      <div style="display:flex; gap:8px; align-items:flex-end;"><textarea id="msgInput" rows="1" placeholder="Écrire un message…" style="flex:1; min-height:44px; max-height:120px; border:1px solid #dfe3ea; border-radius:14px; padding:10px 12px; font:inherit; resize:none;"></textarea><button type="button" class="btn-primary" id="msgSendBtn" style="min-height:44px;">Envoyer</button></div>
+      <div id="msgStatus" class="sync-msg" role="status"></div>
+    </div>
+  </div>
+</div>
+
 <div id="exColSheet" class="sheet-overlay" style="z-index:100;" hidden>
   <div class="sheet" role="dialog" aria-label="Couleurs des exercices">
     <div class="sheet-handle"></div>
@@ -2083,7 +2143,7 @@
       </div>
       <div id="exfView"></div>
     </div>
-    <div class="sheet-foot"><button type="button" class="btn-primary btn-lg" id="exfSaveBtn">Enregistrer</button><button type="button" class="btn-ghost" id="exfDelBtn" style="margin-top:6px;">Supprimer de la banque</button></div>
+    <div class="sheet-foot"><button type="button" class="btn-primary btn-lg" id="exfSaveBtn">Enregistrer</button><button type="button" class="btn-primary btn-lg" id="exfAddBtn" hidden>Ajouter à ma banque</button><button type="button" class="btn-ghost" id="exfDelBtn" style="margin-top:6px;">Supprimer de la banque</button></div>
   </div>
 </div>
 
@@ -2131,6 +2191,7 @@
       <div class="as-sub" id="moreExportInfo"></div>
       <div class="as-sub" id="moreSyncInfo"></div>
       <button type="button" class="as-item" data-more="sync" id="moreSyncBtn" hidden>Synchroniser maintenant</button>
+      <button type="button" class="as-item" data-more="pm" id="morePmBtn">💬 Messages entre confrères</button>
       <button type="button" class="as-item" data-more="export">Exporter les données</button>
       <button type="button" class="as-item" data-more="import">Importer une sauvegarde</button>
       <button type="button" class="as-item" data-more="mode">Mode et réglages</button>
@@ -3053,6 +3114,7 @@ function renderAll(){
   document.getElementById("agendaView").hidden = true;
   document.getElementById("statsView").hidden = true;
   document.getElementById("exlibView").hidden = true;
+  document.getElementById("msgTabView").hidden = true;
 
   if(appMode === 'today'){
     document.getElementById("todayView").hidden = false;
@@ -3069,6 +3131,11 @@ function renderAll(){
   if(appMode === 'agenda'){
     document.getElementById("agendaView").hidden = false;
     renderAgenda();
+    return;
+  }
+  if(appMode === 'messages'){
+    document.getElementById("msgTabView").hidden = false;
+    try{ renderMsgTab(); }catch(e){}
     return;
   }
   if(appMode === 'exercices'){
@@ -5927,6 +5994,7 @@ function renderAcwlChart(patient){
 
 function openDayModal(key){
   dayModalDate = key;
+  try{ msgDayOpen(); }catch(e){}
   dayKind = 'exercise';
   daySession = null;
   document.querySelectorAll("#dayKindGrid .type-card").forEach(function(c){ c.classList.remove("selected"); });
@@ -8713,6 +8781,7 @@ function normalizeState(o){
       return { id: (typeof x.id === "string" && x.id) ? x.id : "x" + fnvHash(x.kind + "|" + normTxt(x.name)), kind: x.kind, name: x.name.trim().slice(0, 80), group: typeof x.group === "string" ? x.group.slice(0, 60) : "",
         photo: (typeof x.photo === "string" && x.photo.indexOf("data:image/") === 0 && x.photo.length < 200000) ? x.photo : undefined,
         desc: typeof x.desc === "string" && x.desc ? x.desc.slice(0, 1500) : undefined, tips: typeof x.tips === "string" && x.tips ? x.tips.slice(0, 1500) : undefined, errs: typeof x.errs === "string" && x.errs ? x.errs.slice(0, 1500) : undefined,
+        shared: (x.shared && typeof x.shared === "object" && typeof x.shared.by === "string") ? { o: Number(x.shared.o) || 0, by: x.shared.by.slice(0, 120) } : undefined,
         updatedAt: typeof x.updatedAt === "string" ? x.updatedAt : undefined, _sig: typeof x._sig === "string" ? x._sig : undefined };
     });
   }
@@ -11709,6 +11778,7 @@ document.getElementById("moreSheet").addEventListener("click", function(e){
   else if(b.dataset.more === "import") document.getElementById("importFile").click();
   else if(b.dataset.more === "mode") openModeModal();
   else if(b.dataset.more === "sync") syncNow(true);
+  else if(b.dataset.more === "pm") pmOpenList();
 });
 
 /* ============================================================
@@ -11774,7 +11844,7 @@ document.getElementById("exMgrBody").addEventListener("click", function(e){
 /* ============================================================
    ONGLET EXERCICES : banque complète + fiches (photo, description, consignes)
    ============================================================ */
-var exLibHealAsked = false, exlibKind = "all", exlibGroup = "", exf = { id: null, kind: "exercise", name: "", photo: "" };
+var exfForeign = null, exlibBank = null, exBankItems = [], exBankLoading = false, exSharedDone = false, exLibHealAsked = false, exlibKind = "all", exlibGroup = "", exf = { id: null, kind: "exercise", name: "", photo: "" };
 function exIsAthBuild(){ return typeof window.__athSync === "function"; }
 function exCatItem(kind, name){
   if(!name) return null;
@@ -11917,7 +11987,7 @@ function renderExLib(){
   }
   sel.value = exlibGroup;
   document.querySelectorAll("#exlibKinds [data-exk]").forEach(function(b){ b.classList.toggle("on", b.dataset.exk === exlibKind); });
-  var list = exCatalog().filter(function(x){
+  var list = (exlibBank ? exBankItems : exCatalog()).filter(function(x){
     if(exlibKind !== "all" && x.kind !== exlibKind) return false;
     if(exlibGroup === "__none" ? !!x.group : (exlibGroup && x.group !== exlibGroup)) return false;
     return !q || normTxt(x.name).indexOf(q) !== -1;
@@ -11927,19 +11997,300 @@ function renderExLib(){
   if(!exIsAthBuild() && !exLibHealAsked && exCatalog().some(function(x){ return exBrokenPhoto(x.photo); })){ exLibHealAsked = true; try{ syncNow(true); }catch(e){} }
   document.getElementById("exlibGrid").innerHTML = list.map(function(x){
     var xc = exColor(x.kind);
-    return '<button type="button" class="exlib-card" style="--c:' + xc + ';--t:' + exTint(xc, 0.16) + '" data-exopen="' + escHtml(x.id) + '"><div class="ph"' + (x.photo ? ' style="background-image:url(' + x.photo + ')"' : '') + '>' + (x.photo ? '' : '🏋️') + '</div><div class="nm">' + escHtml(x.name) + '</div><div class="gp">' + escHtml(x.kind === "exercise" ? (x.group || "Non classé") : exKindLabel(x.kind) + (x.group ? " · " + x.group : "")) + '</div></button>';
+    return '<button type="button" class="exlib-card" style="--c:' + xc + ';--t:' + exTint(xc, 0.16) + '" data-exopen="' + escHtml(x.id) + '"' + (x.shared && !exlibBank ? ' title="Banque partagée"' : '') + '><div class="ph"' + (x.photo ? ' style="background-image:url(' + x.photo + ')"' : '') + '>' + (x.photo ? '' : '🏋️') + '</div><div class="nm">' + escHtml(x.name) + '</div><div class="gp">' + escHtml(x.kind === "exercise" ? (x.group || "Non classé") : exKindLabel(x.kind) + (x.group ? " · " + x.group : "")) + '</div></button>';
   }).join("") || '<div class="tc-sub" style="grid-column:1/-1;">' + (q || exlibGroup || exlibKind !== "all" ? "Aucun exercice ne correspond." : "Aucun exercice dans la banque pour l'instant.") + '</div>';
-  document.getElementById("exlibAddBtn").hidden = exIsAthBuild();
+  document.getElementById("exlibAddBtn").hidden = exIsAthBuild() || !!exlibBank;
+  var bar = document.getElementById("exlibBankBar"); bar.hidden = !exlibBank;
+  if(exlibBank) document.getElementById("exlibBankTxt").textContent = "Banque de " + exlibBank.email + " · lecture seule" + (exBankLoading ? " · chargement…" : "");
+  if(!exlibBank && !exIsAthBuild()) exSharedRefresh();
 }
+/* ===== Banques partagées entre praticiens (lecture seule) ===== */
+function exCleanForeign(d, id){
+  if(!d || typeof d !== "object" || typeof d.name !== "string" || ["exercise", "stretching", "isometric"].indexOf(d.kind) === -1) return null;
+  var t = function(v){ return typeof v === "string" && v ? v.slice(0, 1500) : undefined; };
+  return { id: String(id).slice(0, 40), kind: d.kind, name: d.name.trim().slice(0, 80), group: typeof d.group === "string" ? d.group.slice(0, 60) : "", photo: exGoodPhoto(d.photo) && d.photo.length < 200000 ? d.photo : undefined, desc: t(d.desc), tips: t(d.tips), errs: t(d.errs) };
+}
+async function exFetchBank(c, ownerId, onPage){
+  var off = 0, all = [];
+  for(var g = 0; g < 60; g++){
+    var r = await syncFetch(c, "/api/shares/catalog?owner=" + ownerId + "&offset=" + off + "&limit=30", "GET");
+    if(r.status !== 200 || !r.json) throw { status: r.status, message: (r.json && r.json.message) || "Banque inaccessible." };
+    r.json.items.forEach(function(x){ var it = exCleanForeign(x.data, x.id); if(it) all.push(it); });
+    if(onPage) onPage(all.slice());
+    if(!r.json.more) break; off += 30;
+  }
+  return all;
+}
+async function exBankSelect(owner){
+  exlibBank = owner; exBankItems = []; exBankLoading = !!owner; renderExLib();
+  if(!owner) return;
+  try{ await exFetchBank(syncCfg(), owner.id, function(a){ if(exlibBank === owner){ exBankItems = a; renderExLib(); } }); }
+  catch(e){ document.getElementById("exlibCount").textContent = (e && e.message) || "Serveur injoignable."; }
+  exBankLoading = false; if(exlibBank === owner) renderExLib();
+}
+function exBankAdd(items){
+  var n = 0, skip = 0;
+  items.forEach(function(x){
+    if(catalogFind(x.kind, x.name)){ skip++; return; }
+    var it = catalogAdd(x.kind, x.name, x.group); if(!it) return;
+    ["photo", "desc", "tips", "errs"].forEach(function(k){ if(x[k]) it[k] = x[k]; });
+    var srcB = exlibBank || msgPeer; it.shared = { o: srcB ? srcB.id : 0, by: srcB ? srcB.email : "" }; n++;
+  });
+  if(n) saveData();
+  alert(n + " exercice" + (n > 1 ? "s ajoutés" : " ajouté") + " à ta banque" + (skip ? " · " + skip + " déjà présent" + (skip > 1 ? "s" : "") + " chez toi (non modifié" + (skip > 1 ? "s" : "") + ")" : "") + ".");
+  exRefreshViews();
+}
+async function exSharedRefresh(){
+  if(exSharedDone || exIsAthBuild()) return; exSharedDone = true;
+  var c = syncCfg(); if(!c.url || !c.token) return;
+  var owners = {}; exCatalog().forEach(function(x){ if(x.shared && x.shared.o) owners[x.shared.o] = 1; });
+  var changed = false;
+  for(var o in owners){
+    try{
+      var src = await exFetchBank(c, o), by = {}; src.forEach(function(x){ by[x.id] = x; });
+      exCatalog().forEach(function(it){
+        var x = it.shared && String(it.shared.o) === String(o) ? by[it.id] : null; if(!x) return;
+        ["group", "photo", "desc", "tips", "errs"].forEach(function(k){ if((x[k] || "") !== (it[k] || "")){ if(x[k]) it[k] = x[k]; else delete it[k]; changed = true; } });
+      });
+    }catch(e){ /* accès retiré ou serveur injoignable : on garde la copie */ }
+  }
+  if(changed){ saveData(); renderExLib(); }
+}
+async function exBankSheetLoad(){
+  var c = syncCfg(), msg = document.getElementById("exBankMsg"), lst = document.getElementById("exBankList"), gr = document.getElementById("exBankGranted");
+  msg.textContent = "";
+  var base = '<button type="button" class="pm-row" data-exbank="" style="width:100%; text-align:left;"><div class="t">Ma banque' + (!exlibBank ? ' ✓' : '') + '</div></button>';
+  lst.innerHTML = base; gr.innerHTML = "";
+  if(!c.url || !c.token){ msg.textContent = "Connecte-toi au serveur (Mode et réglages) pour voir les autres banques."; return; }
+  try{
+    var r = await syncFetch(c, "/api/shares", "GET");
+    if(r.status === 404){ msg.textContent = "Le serveur n'est pas encore à jour (nouveau server.js à déployer)."; return; }
+    if(r.status !== 200 || !r.json){ msg.textContent = (r.json && r.json.message) || "Impossible de charger."; return; }
+    var adm = !!r.json.admin;
+    lst.innerHTML = base + r.json.received.map(function(o){ return '<button type="button" class="pm-row" data-exbank="' + o.ownerId + '" data-exbem="' + escHtml(o.email) + '" style="width:100%; text-align:left;"><div class="t">' + (adm ? "Praticien : " : "Banque de ") + escHtml(o.email) + (exlibBank && exlibBank.id === o.ownerId ? ' ✓' : '') + '</div></button>'; }).join("") || base;
+    gr.innerHTML = r.json.granted.length ? r.json.granted.map(function(g){ return '<div class="pm-row"><div class="t">' + escHtml(g.email) + '</div><button type="button" class="del-x" data-exrevoke="' + escHtml(g.email) + '" aria-label="Retirer l\'accès">✕</button></div>'; }).join("") : '<div class="tc-sub">Personne pour l\'instant.</div>';
+  }catch(e){ msg.textContent = "Serveur injoignable."; }
+}
+document.getElementById("exlibBankBtn").addEventListener("click", function(){ document.getElementById("exBankSheet").hidden = false; exBankSheetLoad(); });
+document.getElementById("exBankCloseBtn").addEventListener("click", function(){ document.getElementById("exBankSheet").hidden = true; });
+document.getElementById("exBankSheet").addEventListener("click", async function(e){
+  if(e.target === this){ this.hidden = true; return; }
+  var b = e.target.closest("[data-exbank]"), rv = e.target.closest("[data-exrevoke]");
+  if(b){ document.getElementById("exBankSheet").hidden = true; exBankSelect(b.dataset.exbank ? { id: parseInt(b.dataset.exbank), email: b.dataset.exbem } : null); return; }
+  if(rv){ var r = await syncFetch(syncCfg(), "/api/shares/revoke", "POST", { email: rv.dataset.exrevoke }).catch(function(){ return null; }); if(!r || r.status !== 200) document.getElementById("exBankMsg").textContent = (r && r.json && r.json.message) || "Impossible."; exBankSheetLoad(); }
+});
+document.getElementById("exBankGrantBtn").addEventListener("click", async function(){
+  var em = document.getElementById("exBankEmail").value.trim().toLowerCase(), m = document.getElementById("exBankMsg"); if(!em){ m.textContent = "Indique l'e-mail du praticien."; return; }
+  var r = await syncFetch(syncCfg(), "/api/shares/grant", "POST", { email: em }).catch(function(){ return null; });
+  if(!r){ m.textContent = "Serveur injoignable."; return; }
+  if(r.status === 200){ document.getElementById("exBankEmail").value = ""; exBankSheetLoad(); } else m.textContent = r.status === 404 && !(r.json && r.json.message) ? "Le serveur n'est pas encore à jour." : ((r.json && r.json.message) || "Impossible.");
+});
+document.getElementById("exlibBankBack").addEventListener("click", function(){ exBankSelect(null); });
+document.getElementById("exlibBankAddAll").addEventListener("click", function(){ if(exlibBank && exBankItems.length && !exBankLoading && confirm("Ajouter " + exBankItems.length + " exercices à ta banque ? Ceux que tu as déjà ne sont pas modifiés.")) exBankAdd(exBankItems); });
+document.getElementById("exfAddBtn").addEventListener("click", function(){ if(exfForeign){ exBankAdd([exfForeign]); exfClose(); } });
+/* ===== Messagerie praticien <-> athlète + « Vu par » ===== */
+var msgPeer = null;
+function msgMe(){ return msgPeer ? "me" : (msgIsAth() ? "a" : "k"); }
+function msgReadSend(){ return msgPeer ? syncFetch(syncCfg(), "/api/pm/read", "POST", { with: msgPeer.id }) : syncFetch(syncCfg(), "/api/msg/read", "POST", { patient: msgPid() }); }
+var msgS = { msgs: [], last: 0, readOther: "", seen: {}, timer: null, open: false, mode: "", busy: false };
+function msgIsAth(){ return !!document.getElementById("msgFab"); }
+var msgPidOverride = "";
+function msgPid(){ if(msgIsAth()) return ""; if(msgPidOverride) return msgPidOverride; var p = getSelectedPatient(); return p ? p.id : ""; }
+function msgQ(extra){ var p = msgPid(); return (p ? "patient=" + encodeURIComponent(p) : "") + (extra ? (p ? "&" : "") + extra : ""); }
+function msgName(){
+  if(msgIsAth()) return "";
+  var n = ""; try{ n = localStorage.getItem("horusCoachName") || ""; }catch(e){}
+  if(!n){ n = (prompt("Quel prénom tes athlètes doivent-ils voir ? (ex. Baptiste)", "") || "").trim().slice(0, 40); if(n){ try{ localStorage.setItem("horusCoachName", n); }catch(e){} } }
+  return n || "Ton praticien";
+}
+function msgOk(){ var c = syncCfg(); return !!(c.url && c.token); }
+function msgTime(iso){ var d = new Date(iso); return isNaN(d) ? "" : String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+function msgDayLabel(iso){ var d = new Date(iso); return isNaN(d) ? "" : fmtDate(isoLocalDay(d)); }
+function msgRender(){
+  var box = document.getElementById("msgThread"), side = msgMe(), h = "", prevDay = "";
+  msgS.msgs.forEach(function(m){
+    var day = msgDayLabel(m.at); if(day !== prevDay){ h += '<div class="tc-sub" style="text-align:center;">' + escHtml(day) + '</div>'; prevDay = day; }
+    var mine = m.from === side, body = m.text ? escHtml(m.text) : "", card = "", p = m.payload || {};
+    if(m.kind === "rdv"){ card = '<div class="msg-card" style="cursor:default;"><div class="th">📅</div><div><b>' + escHtml(fmtDate(p.date || "")) + (p.start ? " à " + escHtml(p.start) : "") + '</b>' + escHtml((p.type || "Rendez-vous") + (p.dur ? " · " + p.dur + " min" : "")) + '</div></div>'; }
+    if(m.kind === "exo"){ card = '<div class="msg-card" data-msgexo="' + m.id + '"><div class="th"' + (exGoodPhoto(p.photo) ? ' style="background-image:url(' + p.photo + ')"' : "") + '>' + (exGoodPhoto(p.photo) ? "" : "🏋️") + '</div><div><b>' + escHtml(p.name || "Exercice") + '</b>Voir la fiche</div></div>'; }
+    h += '<div class="msg-b' + (mine ? " me" : "") + '">' + body + card + '<span class="mt">' + msgTime(m.at) + (mine && msgS.readOther && m.at <= msgS.readOther ? " · vu ✓" : "") + (!mine && !msgIsAth() ? "" : "") + '</span></div>';
+  });
+  var atBottom = box.parentNode.scrollHeight - box.parentNode.scrollTop - box.parentNode.clientHeight < 80;
+  box.innerHTML = h || '<div class="tc-sub" style="text-align:center;">Aucun message pour l\'instant.</div>';
+  if(atBottom || !msgS.rendered) box.parentNode.scrollTop = box.parentNode.scrollHeight;
+  msgS.rendered = true;
+}
+async function msgPoll(full){
+  if(!msgOk()) return;
+  try{
+    var r = await syncFetch(syncCfg(), msgPeer ? "/api/pm?with=" + msgPeer.id + (full ? "" : "&since=" + msgS.last) : "/api/msg?" + msgQ(full ? "" : "since=" + msgS.last), "GET");
+    if(r.status !== 200 || !r.json) return;
+    if(full){ msgS.msgs = r.json.msgs; } else r.json.msgs.forEach(function(m){ if(!msgS.msgs.some(function(x){ return x.id === m.id; })) msgS.msgs.push(m); });
+    msgS.last = msgS.msgs.reduce(function(a, m){ return Math.max(a, m.id); }, 0);
+    msgS.readOther = r.json.readOther || ""; if(!msgPeer){ msgS.seen = {}; (r.json.seen || []).forEach(function(x){ msgS.seen[x.day] = x; }); }
+    if(msgS.open){ msgRender(); if(msgS.msgs.some(function(m){ return m.from !== msgMe() && m.at > (msgS.readSent || ""); })){ msgS.readSent = new Date().toISOString(); msgReadSend().catch(function(){}); msgUnread(); pmUnread(); } }
+  }catch(e){}
+}
+async function msgUnread(){
+  if(!msgOk()) return;
+  try{
+    var r = await syncFetch(syncCfg(), "/api/msg/unread", "GET");
+    if(r.status !== 200 || !r.json) return;
+    var u = r.json.unread || {}; msgAllUnread = Object.keys(u).reduce(function(a, k){ return a + u[k]; }, 0); navMsgBadge(); var pid = msgPid(), n = msgIsAth() ? Object.keys(u).reduce(function(a, k){ return a + u[k]; }, 0) : (pid ? (u[pid] || 0) : 0);
+    var b = document.getElementById(msgIsAth() ? "msgFab" : "msgBtn"); if(!b) return;
+    var bd = b.querySelector(".msg-badge"); if(bd) bd.remove();
+    if(n > 0 && !msgS.open){ var s = document.createElement("span"); s.className = "msg-badge"; s.textContent = n > 99 ? "99+" : n; b.appendChild(s); }
+  }catch(e){}
+}
+async function msgOpen(){
+  if(!msgOk()){ alert("Connecte-toi d'abord au serveur (Mode et réglages)."); return; }
+  if(!msgIsAth() && !msgPeer && !msgPid()) return;
+  msgS = { msgs: [], last: 0, readOther: "", seen: msgS.seen || {}, timer: null, open: true, readSent: "", rendered: false };
+  var p = msgIsAth() ? null : (state.patients.find(function(x){ return x.id === msgPid(); }) || null);
+  document.getElementById("msgTitle").textContent = msgPeer ? "Confrère · " + msgPeer.email : (msgIsAth() ? "Messages" : "Messages · " + (p ? p.name : ""));
+  document.getElementById("msgRdvBtn").hidden = !!msgPeer;
+  document.getElementById("msgActions").hidden = msgIsAth(); document.getElementById("msgPick").hidden = true; document.getElementById("msgStatus").textContent = "";
+  document.getElementById("msgSheet").hidden = false; msgRender();
+  await msgPoll(true);
+  msgS.readSent = new Date().toISOString(); msgReadSend().catch(function(){}); msgUnread(); pmUnread();
+  msgS.timer = setInterval(function(){ if(!document.hidden) msgPoll(false); }, 6000);
+}
+function msgClose(){ msgS.open = false; clearInterval(msgS.timer); document.getElementById("msgSheet").hidden = true; var wasPeer = !!msgPeer; msgPeer = null; var wasOv = !!msgPidOverride; msgPidOverride = ""; msgUnread(); pmUnread(); if(wasPeer && !(appMode === "messages")) pmOpenList(); if(appMode === "messages") renderMsgTab(); }
+async function msgSend(kind, text, payload){
+  var st = document.getElementById("msgStatus"); st.textContent = "";
+  if(msgS.busy) return; msgS.busy = true;
+  try{
+    var r = await syncFetch(syncCfg(), msgPeer ? "/api/pm" : "/api/msg", "POST", msgPeer ? { with: msgPeer.id, kind: kind || "text", text: text || "", payload: payload || null, name: msgName() } : { patient: msgPid(), kind: kind || "text", text: text || "", payload: payload || null, name: msgName() });
+    if(r.status === 200){ document.getElementById("msgInput").value = ""; document.getElementById("msgPick").hidden = true; await msgPoll(false); }
+    else st.textContent = (r.json && r.json.message) || "Envoi impossible.";
+  }catch(e){ st.textContent = "Pas de connexion : message non envoyé."; }
+  msgS.busy = false;
+}
+function msgPickRdv(){
+  var pk = document.getElementById("msgPick"), today = isoLocalDay(new Date()), pid = msgPid();
+  var l = agList().filter(function(a){ return a.patientId === pid && a.status !== "annule" && a.date >= today; }).sort(function(a, b){ return (a.date + a.start).localeCompare(b.date + b.start); }).slice(0, 12);
+  pk.innerHTML = l.length ? l.map(function(a){ return '<button type="button" data-msgrdv="' + escHtml(a.id) + '"><span style="font-size:22px;">📅</span><span><b>' + escHtml(fmtDate(a.date)) + ' à ' + escHtml(a.start) + '</b><br>' + escHtml(a.type || "Rendez-vous") + '</span></button>'; }).join("") : '<div class="tc-sub">Aucun rendez-vous à venir pour cet athlète dans l\'agenda.</div>';
+  pk.hidden = false;
+}
+function msgPickExo(q){
+  var pk = document.getElementById("msgPick"), nq = normTxt(q || "");
+  var l = exCatalog().filter(function(x){ return !nq || normTxt(x.name).indexOf(nq) !== -1; }).sort(function(a, b){ return a.name.localeCompare(b.name); }).slice(0, 40);
+  if(!pk.querySelector("input")){ pk.innerHTML = '<input type="search" id="msgExoSearch" placeholder="Chercher un exercice…" style="border:1px solid #dfe3ea; border-radius:12px; padding:10px 12px; font:inherit;"><div id="msgExoList" style="display:flex; flex-direction:column; gap:6px;"></div>'; document.getElementById("msgExoSearch").addEventListener("input", function(){ msgPickExo(this.value); }); }
+  document.getElementById("msgExoList").innerHTML = l.map(function(x){ return '<button type="button" data-msgexopick="' + escHtml(x.id) + '"><span class="msg-card" style="margin:0; padding:0; border:0; background:none;"><span class="th"' + (x.photo ? ' style="background-image:url(' + x.photo + ')"' : '') + '>' + (x.photo ? '' : '🏋️') + '</span></span><span><b>' + escHtml(x.name) + '</b><br><span class="tc-sub">' + escHtml(x.group || exKindLabel(x.kind)) + '</span></span></button>'; }).join("") || '<div class="tc-sub">Aucun exercice.</div>';
+  pk.hidden = false;
+}
+document.getElementById("msgCloseBtn").addEventListener("click", msgClose);
+document.getElementById("msgSheet").addEventListener("click", function(e){ if(e.target === this) msgClose(); });
+document.getElementById("msgSendBtn").addEventListener("click", function(){ var t = document.getElementById("msgInput").value.trim(); if(t) msgSend("text", t); });
+document.getElementById("msgInput").addEventListener("keydown", function(e){ if(e.key === "Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); var t = this.value.trim(); if(t) msgSend("text", t); } });
+document.getElementById("msgRdvBtn").addEventListener("click", function(){ var pk = document.getElementById("msgPick"); if(!pk.hidden && pk.querySelector("[data-msgrdv], .tc-sub") && !pk.querySelector("input")){ pk.hidden = true; return; } msgPickRdv(); });
+document.getElementById("msgExoBtn").addEventListener("click", function(){ var pk = document.getElementById("msgPick"); if(!pk.hidden && pk.querySelector("input")){ pk.hidden = true; return; } pk.innerHTML = ""; msgPickExo(""); });
+document.getElementById("msgPick").addEventListener("click", function(e){
+  var r = e.target.closest("[data-msgrdv]"), x = e.target.closest("[data-msgexopick]"), note = document.getElementById("msgInput").value.trim();
+  if(r){ var a = agList().find(function(z){ return z.id === r.dataset.msgrdv; }); if(a) msgSend("rdv", note || "Rappel de ton rendez-vous", { date: a.date, start: a.start, dur: a.dur, type: a.type || "" }); }
+  if(x){ var it = exCatalog().find(function(z){ return z.id === x.dataset.msgexopick; }); if(it) msgSend("exo", note, { kind: it.kind, name: it.name, group: it.group || "", photo: it.photo || "", desc: it.desc || "", tips: it.tips || "", errs: it.errs || "" }); }
+});
+document.getElementById("msgThread").addEventListener("click", function(e){
+  var c = e.target.closest("[data-msgexo]"); if(!c) return;
+  var m = msgS.msgs.find(function(z){ return String(z.id) === c.dataset.msgexo; }); if(!m || !m.payload) return;
+  var p = m.payload; exfOpen(null, "", null, { id: "m" + m.id, kind: ["exercise", "stretching", "isometric"].indexOf(p.kind) !== -1 ? p.kind : "exercise", name: String(p.name || "").slice(0, 80), group: String(p.group || "").slice(0, 60), photo: exGoodPhoto(p.photo) ? p.photo : undefined, desc: p.desc || undefined, tips: p.tips || undefined, errs: p.errs || undefined });
+});
+/* « Vu par » : le praticien marque une journée ; l'athlète la voit */
+async function msgSeenRefresh(){
+  if(!msgOk()) return;
+  try{ var r = await syncFetch(syncCfg(), "/api/msg?" + msgQ("since=2147483647"), "GET"); if(r.status === 200 && r.json){ msgS.seen = {}; r.json.seen.forEach(function(x){ msgS.seen[x.day] = x; }); } }catch(e){}
+  msgSeenShow();
+}
+function msgSeenShow(){
+  var d = (typeof dayModalDate !== "undefined") ? dayModalDate : null, s = d ? msgS.seen[d] : null;
+  if(msgIsAth()){ var l = document.getElementById("daySeenLine"); if(l){ l.hidden = !s; l.textContent = s ? "👁 Vu par " + (s.name || "ton praticien") + " · " + msgTime(s.at) : ""; } return; }
+  var b = document.getElementById("daySeenBtn"); if(!b) return;
+  b.textContent = s ? "✓ Vu par " + (s.name || "moi") + " à " + msgTime(s.at) + " (retirer)" : "👁 Marquer comme vu";
+  b.dataset.on = s ? "1" : "";
+}
+function msgDayOpen(){ msgSeenShow(); msgSeenRefresh(); }
+document.getElementById("daySeenBtn") && document.getElementById("daySeenBtn").addEventListener("click", async function(){
+  var d = dayModalDate, on = !!this.dataset.on; if(!d || !msgPid()) return;
+  if(!msgOk()){ alert("Connecte-toi d'abord au serveur."); return; }
+  var nm = on ? "" : msgName(), r = await syncFetch(syncCfg(), "/api/msg/seen", "POST", { patient: msgPid(), day: d, name: nm, off: on }).catch(function(){ return null; });
+  if(!r || r.status !== 200){ alert((r && r.json && r.json.message) || "Impossible pour l'instant."); return; }
+  if(on) delete msgS.seen[d]; else msgS.seen[d] = { day: d, at: new Date().toISOString(), name: nm };
+  msgSeenShow();
+});
+(function(){ var b = document.getElementById(msgIsAth() ? "msgFab" : "msgBtn"); if(b) b.addEventListener("click", msgOpen); })();
+setInterval(function(){ if(!document.hidden && !msgS.open) msgUnread(); }, 30000);
+setTimeout(msgUnread, 4000);
+/* ===== Messages entre confrères ===== */
+async function pmOpenList(){
+  var lst = document.getElementById("pmList"), m = document.getElementById("pmMsg"); m.textContent = ""; lst.innerHTML = "";
+  document.getElementById("pmSheet").hidden = false;
+  if(!msgOk()){ m.textContent = "Connecte-toi d'abord au serveur (Mode et réglages)."; return; }
+  try{
+    var r = await syncFetch(syncCfg(), "/api/pm/list", "GET");
+    if(r.status === 404){ m.textContent = "Le serveur n'est pas encore à jour (nouveau server.js à déployer)."; return; }
+    if(r.status !== 200 || !r.json){ m.textContent = (r.json && r.json.message) || "Impossible de charger."; return; }
+    pmContacts = r.json.contacts;
+    lst.innerHTML = pmContacts.length ? pmContacts.map(function(c){ return '<button type="button" class="pm-row" data-pmwith="' + c.id + '" style="width:100%; text-align:left;"><div class="t">' + escHtml(c.email) + (c.unread ? '<span class="msg-badge">' + c.unread + '</span>' : '') + (c.last ? '<div class="s">Dernier message : ' + escHtml(msgDayLabel(c.last)) + '</div>' : '') + '</div></button>'; }).join("") : '<div class="tc-sub">Aucun autre praticien sur ce serveur pour l\'instant.</div>';
+  }catch(e){ m.textContent = "Serveur injoignable."; }
+}
+var pmContacts = [];
+document.getElementById("pmCloseBtn").addEventListener("click", function(){ document.getElementById("pmSheet").hidden = true; pmUnread(); });
+document.getElementById("pmSheet").addEventListener("click", function(e){
+  if(e.target === this){ this.hidden = true; return; }
+  var b = e.target.closest("[data-pmwith]"); if(!b) return;
+  var c = pmContacts.find(function(x){ return String(x.id) === b.dataset.pmwith; }); if(!c) return;
+  document.getElementById("pmSheet").hidden = true; msgPeer = { id: c.id, email: c.email }; msgOpen();
+});
+async function pmUnread(){
+  if(!msgOk() || msgIsAth()) return;
+  try{
+    var r = await syncFetch(syncCfg(), "/api/pm/unread", "GET"); if(r.status !== 200 || !r.json) return;
+    var n = r.json.total || 0; pmAllUnread = n; navMsgBadge();
+    ["railMoreBtn", "morePmBtn"].forEach(function(id){ var b = document.getElementById(id); if(!b) return; var bd = b.querySelector(".msg-badge"); if(bd) bd.remove(); if(n > 0){ var s = document.createElement("span"); s.className = "msg-badge"; s.textContent = n > 99 ? "99+" : n; b.appendChild(s); } });
+  }catch(e){}
+}
+setInterval(function(){ if(!document.hidden) pmUnread(); }, 30000);
+setTimeout(pmUnread, 5000);
+/* ===== Onglet Messages (toutes les conversations) ===== */
+var msgAllUnread = 0, pmAllUnread = 0;
+function navMsgBadge(){
+  var b = document.getElementById("navMsgBtn"); if(!b) return;
+  var bd = b.querySelector(".msg-badge"); if(bd) bd.remove();
+  var n = msgAllUnread + pmAllUnread;
+  if(n > 0){ var s = document.createElement("span"); s.className = "msg-badge"; s.style.cssText = "position:absolute; top:2px; right:6px; margin:0;"; s.textContent = n > 99 ? "99+" : n; b.style.position = "relative"; b.appendChild(s); }
+}
+async function renderMsgTab(){
+  var a = document.getElementById("msgTabAth"), p = document.getElementById("msgTabPm"), m = document.getElementById("msgTabMsg");
+  m.textContent = "";
+  if(!msgOk()){ a.innerHTML = ""; p.innerHTML = ""; m.textContent = "Connecte-toi d'abord au serveur (Mode et réglages) pour utiliser la messagerie."; return; }
+  var c = syncCfg(), un = {}, ids = null;
+  try{ var r1 = await syncFetch(c, "/api/msg/unread", "GET"); if(r1.status === 200 && r1.json) un = r1.json.unread || {}; }catch(e){ m.textContent = "Serveur injoignable."; }
+  try{ var r2 = await syncFetch(c, "/api/athlete/list", "GET"); if(r2.status === 200 && r2.json){ ids = {}; r2.json.athletes.forEach(function(x){ if(x.patientId) ids[x.patientId] = 1; }); } }catch(e){}
+  var pats = state.patients.filter(function(x){ return !ids || ids[x.id]; }).sort(function(x, y){ return (un[y.id] || 0) - (un[x.id] || 0) || String(x.name).localeCompare(y.name); });
+  a.innerHTML = pats.length ? pats.map(function(x){ return '<button type="button" class="pm-row" data-mtpat="' + escHtml(x.id) + '" style="width:100%; text-align:left;"><div class="t">' + escHtml(x.name) + (un[x.id] ? '<span class="msg-badge">' + un[x.id] + '</span>' : '') + '</div></button>'; }).join("") : '<div class="tc-sub">Aucun athlète n\'a encore d\'accès. Donne-lui un accès depuis sa fiche (« 👤 Accès athlète »).</div>';
+  try{
+    var r3 = await syncFetch(c, "/api/pm/list", "GET");
+    if(r3.status === 200 && r3.json){ pmContacts = r3.json.contacts; p.innerHTML = pmContacts.length ? pmContacts.map(function(x){ return '<button type="button" class="pm-row" data-mtpm="' + x.id + '" style="width:100%; text-align:left;"><div class="t">' + escHtml(x.email) + (x.unread ? '<span class="msg-badge">' + x.unread + '</span>' : '') + '</div></button>'; }).join("") : '<div class="tc-sub">Aucun autre praticien sur ce serveur pour l\'instant.</div>'; }
+    else p.innerHTML = '<div class="tc-sub">' + (r3.status === 404 ? "Le serveur n'est pas encore à jour (nouveau server.js à déployer)." : "Indisponible.") + '</div>';
+  }catch(e){ p.innerHTML = ""; }
+  msgAllUnread = Object.keys(un).reduce(function(t, k){ return t + un[k]; }, 0); pmAllUnread = (pmContacts || []).reduce(function(t, x){ return t + (x.unread || 0); }, 0); navMsgBadge();
+}
+document.getElementById("msgTabView").addEventListener("click", function(e){
+  var a = e.target.closest("[data-mtpat]"), p = e.target.closest("[data-mtpm]");
+  if(a){ msgPidOverride = a.dataset.mtpat; msgPeer = null; msgOpen(); return; }
+  if(p){ var c = pmContacts.find(function(x){ return String(x.id) === p.dataset.mtpm; }); if(c){ msgPidOverride = ""; msgPeer = { id: c.id, email: c.email }; msgOpen(); } }
+});
+setInterval(function(){ if(!document.hidden && appMode === "messages" && !msgS.open) renderMsgTab(); }, 20000);
 function exfPhotoShow(){
   var box = document.getElementById("exfPhotoBox");
   box.style.backgroundImage = exf.photo ? 'url("' + exf.photo + '")' : "";
   box.textContent = exf.photo ? "" : "🏋️";
   box.hidden = exIsAthBuild() && !exf.photo && !exAthCanEdit(exCatalog().find(function(x){ return x.id === exf.id; }) || null);
 }
-function exfOpen(kind, name, id){
-  var it = id ? exCatalog().find(function(x){ return x.id === id; }) : exCatItem(kind, name);
-  var ro = exIsAthBuild() && !exAthCanEdit(it), athEd = exIsAthBuild() && !ro;
+function exfOpen(kind, name, id, obj){
+  var it = obj || (id ? exCatalog().find(function(x){ return x.id === id; }) : exCatItem(kind, name));
+  var ro = (exIsAthBuild() && !exAthCanEdit(it)) || !!obj || !!(it && it.shared), athEd = exIsAthBuild() && !ro;
+  exfForeign = obj || null;
   exf = { id: it ? it.id : null, kind: it ? it.kind : (kind || "exercise"), name: it ? it.name : (name || ""), photo: (it && it.photo) || "" };
   document.getElementById("exfTitle").textContent = exf.name || "Nouvel exercice";
   var sg = document.getElementById("exfGroup");
@@ -11951,7 +12302,7 @@ function exfOpen(kind, name, id){
   document.querySelectorAll("#exfSheet .exf-kine").forEach(function(x){ x.hidden = exIsAthBuild(); });
   document.getElementById("exfDesc").value = (it && it.desc) || ""; document.getElementById("exfTips").value = (it && it.tips) || ""; document.getElementById("exfErrs").value = (it && it.errs) || "";
   document.getElementById("exfEdit").hidden = ro; document.getElementById("exfView").hidden = !(ro || athEd);
-  document.getElementById("exfSaveBtn").hidden = ro; document.getElementById("exfDelBtn").hidden = exIsAthBuild() || !exf.id;
+  document.getElementById("exfSaveBtn").hidden = ro; document.getElementById("exfDelBtn").hidden = exIsAthBuild() || !exf.id || !!obj; document.getElementById("exfAddBtn").hidden = !obj || !!obj.fromMsg || !!catalogFind(obj.kind, obj.name);
   if(ro || athEd){
     var h = '';
     if(it && it.group) h += '<div class="exf-sec"><div style="color:var(--muted);font-size:13px;">' + escHtml(it.group) + '</div></div>';
@@ -12025,7 +12376,7 @@ document.getElementById("exColSheet").addEventListener("click", function(e){
 });
 document.getElementById("exlibGroup").addEventListener("change", function(){ exlibGroup = this.value; renderExLib(); });
 document.getElementById("exlibKinds").addEventListener("click", function(e){ var b = e.target.closest("[data-exk]"); if(!b) return; exlibKind = b.dataset.exk; renderExLib(); });
-document.getElementById("exlibGrid").addEventListener("click", function(e){ var b = e.target.closest("[data-exopen]"); if(b) exfOpen(null, "", b.dataset.exopen); });
+document.getElementById("exlibGrid").addEventListener("click", function(e){ var b = e.target.closest("[data-exopen]"); if(!b) return; if(exlibBank){ var fo = exBankItems.find(function(x){ return x.id === b.dataset.exopen; }); if(fo) exfOpen(null, "", null, fo); return; } exfOpen(null, "", b.dataset.exopen); });
 document.getElementById("exlibAddBtn").addEventListener("click", function(){ exfOpen(exlibKind === "all" ? "exercise" : exlibKind, ""); });
 
 /* ============================================================
@@ -12465,13 +12816,16 @@ async function adminLoad(){
 }
 function adminRender(){
   var d = adminLast; if(!d) return;
-  document.getElementById("adminInfo").textContent = d.users.length + " praticien" + (d.users.length > 1 ? "s" : "") + " sur " + d.maxUsers + " maximum. Un praticien ne voit jamais les patients d'un autre.";
-  document.getElementById("adminList").innerHTML = d.users.map(function(u){
-    return '<div class="pm-row" style="align-items:flex-start;"><div class="t">' + escHtml(u.email) + (u.self ? ' <span class="am-chip mute">toi</span>' : '') + ' <span class="am-chip' + (u.role === "admin" ? '' : ' mute') + '">' + (u.role === "admin" ? "Administrateur" : "Praticien") + '</span> <span class="am-chip' + (u.active ? '" style="background:#e6f6ee; color:#157a4f;' : ' flag') + '">' + (u.active ? "Actif" : "Désactivé") + '</span>' +
+  var nPr = d.users.filter(function(u){ return u.role !== "athlete"; }).length, nAt = d.users.length - nPr;
+  document.getElementById("adminInfo").textContent = nPr + " praticien" + (nPr > 1 ? "s" : "") + " sur " + d.maxUsers + " maximum · " + nAt + " athlète" + (nAt > 1 ? "s" : "") + ". Un praticien ne voit jamais les patients d'un autre.";
+  var adRow = function(u){
+    return '<div class="pm-row" style="align-items:flex-start;"><div class="t">' + escHtml(u.email) + (u.self ? ' <span class="am-chip mute">toi</span>' : '') + ' <span class="am-chip' + (u.role === "admin" ? '' : ' mute') + '">' + (u.role === "admin" ? "Administrateur" : u.role === "athlete" ? "Athlète" : "Praticien") + '</span> <span class="am-chip' + (u.active ? '" style="background:#e6f6ee; color:#157a4f;' : ' flag') + '">' + (u.active ? "Actif" : "Désactivé") + '</span>' +
       '<div class="s">' + u.patients + ' patient' + (u.patients > 1 ? 's' : '') + ' · dernière activité : ' + escHtml(adminFmt(u.lastSeen || u.lastLogin)) + '</div>' +
       '<div class="tpl-acts" style="margin-top:6px;"><button type="button" class="btn-ghost" data-adreset="' + u.id + '" style="min-height:38px;">Mot de passe oublié</button>' +
       (u.self ? '' : '<button type="button" class="btn-ghost" data-adactive="' + u.id + '" data-on="' + (u.active ? "0" : "1") + '" style="min-height:38px;">' + (u.active ? "Désactiver" : "Réactiver") + '</button><button type="button" class="btn-ghost btn-danger" data-addel="' + u.id + '" data-email="' + escHtml(u.email) + '" style="min-height:38px;">Supprimer…</button>') + '</div></div></div>';
-  }).join("") + (d.invites.length ? '<div class="pm-day">Invitations en attente</div>' + d.invites.map(function(i){ return '<div class="pm-row"><div class="t">' + escHtml(i.email) + '<div class="s">' + (i.kind === "join" ? "invitation" : "réinitialisation") + ' · valable jusqu\'au ' + escHtml(fmtDate(isoLocalDay(new Date(i.expiresAt)))) + '</div></div><button type="button" class="del-x" data-adrevoke="' + i.id + '" aria-label="Annuler cette invitation">✕</button></div>'; }).join("") : "");
+  };
+  var prs = d.users.filter(function(u){ return u.role !== "athlete"; }), ats = d.users.filter(function(u){ return u.role === "athlete"; });
+  document.getElementById("adminList").innerHTML = '<div class="pm-day">Praticiens</div>' + prs.map(adRow).join("") + (ats.length ? '<div class="pm-day">Athlètes</div>' + ats.map(adRow).join("") : "") + (d.invites.length ? '<div class="pm-day">Invitations en attente</div>' + d.invites.map(function(i){ return '<div class="pm-row"><div class="t">' + escHtml(i.email) + '<div class="s">' + (i.kind === "join" ? "invitation" : "réinitialisation") + ' · valable jusqu\'au ' + escHtml(fmtDate(isoLocalDay(new Date(i.expiresAt)))) + '</div></div><button type="button" class="del-x" data-adrevoke="' + i.id + '" aria-label="Annuler cette invitation">✕</button></div>'; }).join("") : "");
 }
 function adminShowCode(kind, email, code, expiresAt){
   var c = syncCfg(), until = fmtDate(isoLocalDay(new Date(expiresAt))), app = location.origin + location.pathname.replace(/index\.html$/, "");

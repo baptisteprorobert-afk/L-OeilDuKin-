@@ -1066,6 +1066,20 @@
   .rat-inputs{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
   .rat-inputs input[type="number"]{ width:84px; min-height:40px; border:1px solid var(--border); border-radius:10px; padding:0 8px; font-size:16px; }
   .rat-add select, .rat-add input[type="text"]{ width:100%; min-height:44px; border:1px solid var(--border); border-radius:10px; padding:0 10px; font-size:16px; margin:4px 0 8px; box-sizing:border-box; }
+
+  .msg-thread{ display:flex; flex-direction:column; gap:8px; padding:4px 0; }
+  .msg-b{ max-width:84%; padding:9px 12px; border-radius:16px; font-size:15px; line-height:1.35; word-wrap:break-word; white-space:pre-wrap; background:#eef0f3; color:#111; align-self:flex-start; }
+  .msg-b.me{ align-self:flex-end; background:var(--blue,#2563eb); color:#fff; }
+  .msg-b .mt{ display:block; font-size:11px; opacity:.65; margin-top:3px; white-space:normal; }
+  .msg-card{ display:flex; gap:10px; align-items:center; margin-top:6px; padding:8px; border-radius:12px; background:rgba(255,255,255,.85); color:#111; border:1px solid #dfe3ea; cursor:pointer; white-space:normal; }
+  .msg-card .th{ width:52px; height:52px; border-radius:10px; background:#eef2f7 center/cover no-repeat; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:22px; }
+  .msg-card b{ display:block; font-size:14px; }
+  .msg-badge{ display:inline-block; min-width:18px; padding:0 5px; margin-left:6px; border-radius:9px; background:#dc2626; color:#fff; font-size:11px; line-height:18px; text-align:center; font-weight:700; }
+  #msgFab{ position:fixed; right:16px; bottom:calc(18px + env(safe-area-inset-bottom)); z-index:60; width:54px; height:54px; border-radius:27px; border:0; background:var(--blue,#2563eb); color:#fff; font-size:24px; box-shadow:0 4px 14px rgba(0,0,0,.25); }
+  #msgFab .msg-badge{ position:absolute; top:-4px; right:-4px; margin:0; }
+  .msg-pick{ display:flex; flex-direction:column; gap:6px; max-height:38vh; overflow-y:auto; }
+  .msg-pick button{ text-align:left; display:flex; gap:10px; align-items:center; padding:8px; border-radius:12px; border:1px solid #dfe3ea; background:#fff; font:inherit; }
+  .seen-btn{ margin-top:6px; }
 </style>
 <style id="ath-css">
 .sidebar, #appNav, #bottomNav{ display:none !important; }
@@ -1447,7 +1461,7 @@ html.ath-lock, html.ath-lock body{ overflow:hidden !important; overscroll-behavi
       <button type="button" class="icon-btn" id="closeDayBtn" aria-label="Fermer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <div style="flex:1; min-width:0;">
         <div class="day-title" id="dayModalTitle"></div>
-        <div class="day-sub" id="dayPlanHint"></div>
+        <div class="day-sub" id="dayPlanHint"></div><div class="day-sub" id="daySeenLine" style="color:#157a4f; font-weight:600;" hidden></div>
       </div>
     </div>
     <div class="day-body">
@@ -2079,6 +2093,21 @@ html.ath-lock, html.ath-lock body{ overflow:hidden !important; overscroll-behavi
 </div>
 
 <!-- Bibliothèque d'exercices -->
+<button type="button" id="msgFab" aria-label="Messages">💬</button>
+<div id="msgSheet" class="sheet-overlay" style="z-index:100;" hidden>
+  <div class="sheet" role="dialog" aria-label="Messages">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head"><h3 id="msgTitle">Messages</h3><button type="button" class="icon-btn" id="msgCloseBtn" aria-label="Fermer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="sheet-body" id="msgBody"><div class="msg-thread" id="msgThread"></div></div>
+    <div class="sheet-foot">
+      <div id="msgPick" class="msg-pick" hidden></div>
+      <div class="chip-row" id="msgActions" hidden><button type="button" class="chip-btn" id="msgRdvBtn">📅 Rappel de RDV</button><button type="button" class="chip-btn" id="msgExoBtn">🏋️ Exercice</button></div>
+      <div style="display:flex; gap:8px; align-items:flex-end;"><textarea id="msgInput" rows="1" placeholder="Écrire un message…" style="flex:1; min-height:44px; max-height:120px; border:1px solid #dfe3ea; border-radius:14px; padding:10px 12px; font:inherit; resize:none;"></textarea><button type="button" class="btn-primary" id="msgSendBtn" style="min-height:44px;">Envoyer</button></div>
+      <div id="msgStatus" class="sync-msg" role="status"></div>
+    </div>
+  </div>
+</div>
+
 <div id="exColSheet" class="sheet-overlay" style="z-index:100;" hidden>
   <div class="sheet" role="dialog" aria-label="Couleurs des exercices">
     <div class="sheet-handle"></div>
@@ -2109,7 +2138,7 @@ html.ath-lock, html.ath-lock body{ overflow:hidden !important; overscroll-behavi
       </div>
       <div id="exfView"></div>
     </div>
-    <div class="sheet-foot"><button type="button" class="btn-primary btn-lg" id="exfSaveBtn">Enregistrer</button><button type="button" class="btn-ghost" id="exfDelBtn" style="margin-top:6px;">Supprimer de la banque</button></div>
+    <div class="sheet-foot"><button type="button" class="btn-primary btn-lg" id="exfSaveBtn">Enregistrer</button><button type="button" class="btn-primary btn-lg" id="exfAddBtn" hidden>Ajouter à ma banque</button><button type="button" class="btn-ghost" id="exfDelBtn" style="margin-top:6px;">Supprimer de la banque</button></div>
   </div>
 </div>
 
@@ -5948,6 +5977,7 @@ function renderAcwlChart(patient){
 
 function openDayModal(key){
   dayModalDate = key;
+  try{ msgDayOpen(); }catch(e){}
   dayKind = 'exercise';
   daySession = null;
   document.querySelectorAll("#dayKindGrid .type-card").forEach(function(c){ c.classList.remove("selected"); });
@@ -11900,15 +11930,144 @@ function renderExLib(){
   }).join("") || '<div class="tc-sub" style="grid-column:1/-1;">' + (q || exlibGroup || exlibKind !== "all" ? "Aucun exercice ne correspond." : "Aucun exercice dans la banque pour l'instant.") + '</div>';
   document.getElementById("exlibAddBtn").hidden = exIsAthBuild();
 }
+/* ===== Messagerie praticien <-> athlète + « Vu par » ===== */
+var msgS = { msgs: [], last: 0, readOther: "", seen: {}, timer: null, open: false, mode: "", busy: false };
+function exBrokenPhoto(p){ return typeof p === "string" && p.length === 5000; }
+function exGoodPhoto(p){ return typeof p === "string" && p.length > 1000 && !exBrokenPhoto(p) && /^data:image\/(jpeg|png|webp);base64,/.test(p); }
+function msgIsAth(){ return !!document.getElementById("msgFab"); }
+function msgPid(){ if(msgIsAth()) return ""; var p = getSelectedPatient(); return p ? p.id : ""; }
+function msgQ(extra){ var p = msgPid(); return (p ? "patient=" + encodeURIComponent(p) : "") + (extra ? (p ? "&" : "") + extra : ""); }
+function msgName(){
+  if(msgIsAth()) return "";
+  var n = ""; try{ n = localStorage.getItem("horusCoachName") || ""; }catch(e){}
+  if(!n){ n = (prompt("Quel prénom tes athlètes doivent-ils voir ? (ex. Baptiste)", "") || "").trim().slice(0, 40); if(n){ try{ localStorage.setItem("horusCoachName", n); }catch(e){} } }
+  return n || "Ton praticien";
+}
+function msgOk(){ var c = syncCfg(); return !!(c.url && c.token); }
+function msgTime(iso){ var d = new Date(iso); return isNaN(d) ? "" : String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+function msgDayLabel(iso){ var d = new Date(iso); return isNaN(d) ? "" : fmtDate(isoLocalDay(d)); }
+function msgRender(){
+  var box = document.getElementById("msgThread"), side = msgIsAth() ? "a" : "k", h = "", prevDay = "";
+  msgS.msgs.forEach(function(m){
+    var day = msgDayLabel(m.at); if(day !== prevDay){ h += '<div class="tc-sub" style="text-align:center;">' + escHtml(day) + '</div>'; prevDay = day; }
+    var mine = m.from === side, body = m.text ? escHtml(m.text) : "", card = "", p = m.payload || {};
+    if(m.kind === "rdv"){ card = '<div class="msg-card" style="cursor:default;"><div class="th">📅</div><div><b>' + escHtml(fmtDate(p.date || "")) + (p.start ? " à " + escHtml(p.start) : "") + '</b>' + escHtml((p.type || "Rendez-vous") + (p.dur ? " · " + p.dur + " min" : "")) + '</div></div>'; }
+    if(m.kind === "exo"){ card = '<div class="msg-card" data-msgexo="' + m.id + '"><div class="th"' + (exGoodPhoto(p.photo) ? ' style="background-image:url(' + p.photo + ')"' : "") + '>' + (exGoodPhoto(p.photo) ? "" : "🏋️") + '</div><div><b>' + escHtml(p.name || "Exercice") + '</b>Voir la fiche</div></div>'; }
+    h += '<div class="msg-b' + (mine ? " me" : "") + '">' + body + card + '<span class="mt">' + msgTime(m.at) + (mine && msgS.readOther && m.at <= msgS.readOther ? " · vu ✓" : "") + (!mine && !msgIsAth() ? "" : "") + '</span></div>';
+  });
+  var atBottom = box.parentNode.scrollHeight - box.parentNode.scrollTop - box.parentNode.clientHeight < 80;
+  box.innerHTML = h || '<div class="tc-sub" style="text-align:center;">Aucun message pour l\'instant.</div>';
+  if(atBottom || !msgS.rendered) box.parentNode.scrollTop = box.parentNode.scrollHeight;
+  msgS.rendered = true;
+}
+async function msgPoll(full){
+  if(!msgOk()) return;
+  try{
+    var r = await syncFetch(syncCfg(), "/api/msg?" + msgQ(full ? "" : "since=" + msgS.last), "GET");
+    if(r.status !== 200 || !r.json) return;
+    if(full){ msgS.msgs = r.json.msgs; } else r.json.msgs.forEach(function(m){ if(!msgS.msgs.some(function(x){ return x.id === m.id; })) msgS.msgs.push(m); });
+    msgS.last = msgS.msgs.reduce(function(a, m){ return Math.max(a, m.id); }, 0);
+    msgS.readOther = r.json.readOther || ""; msgS.seen = {}; r.json.seen.forEach(function(x){ msgS.seen[x.day] = x; });
+    if(msgS.open){ msgRender(); if(msgS.msgs.some(function(m){ return m.from !== (msgIsAth() ? "a" : "k") && m.at > (msgS.readSent || ""); })){ msgS.readSent = new Date().toISOString(); syncFetch(syncCfg(), "/api/msg/read", "POST", { patient: msgPid() }).catch(function(){}); msgUnread(); } }
+  }catch(e){ console.log('msgPoll', e && e.message); }
+}
+async function msgUnread(){
+  if(!msgOk()) return;
+  try{
+    var r = await syncFetch(syncCfg(), "/api/msg/unread", "GET");
+    if(r.status !== 200 || !r.json) return;
+    var u = r.json.unread || {}, pid = msgPid(), n = msgIsAth() ? Object.keys(u).reduce(function(a, k){ return a + u[k]; }, 0) : (pid ? (u[pid] || 0) : 0);
+    var b = document.getElementById(msgIsAth() ? "msgFab" : "msgBtn"); if(!b) return;
+    var bd = b.querySelector(".msg-badge"); if(bd) bd.remove();
+    if(n > 0 && !msgS.open){ var s = document.createElement("span"); s.className = "msg-badge"; s.textContent = n > 99 ? "99+" : n; b.appendChild(s); }
+  }catch(e){}
+}
+async function msgOpen(){
+  if(!msgOk()){ alert("Connecte-toi d'abord au serveur (Mode et réglages)."); return; }
+  if(!msgIsAth() && !msgPid()) return;
+  msgS = { msgs: [], last: 0, readOther: "", seen: msgS.seen || {}, timer: null, open: true, readSent: "", rendered: false };
+  var p = msgIsAth() ? null : getSelectedPatient();
+  document.getElementById("msgTitle").textContent = msgIsAth() ? "Messages" : "Messages · " + (p ? p.name : "");
+  document.getElementById("msgActions").hidden = msgIsAth(); document.getElementById("msgPick").hidden = true; document.getElementById("msgStatus").textContent = "";
+  document.getElementById("msgSheet").hidden = false; msgRender();
+  await msgPoll(true);
+  msgS.readSent = new Date().toISOString(); syncFetch(syncCfg(), "/api/msg/read", "POST", { patient: msgPid() }).catch(function(){}); msgUnread();
+  msgS.timer = setInterval(function(){ if(!document.hidden) msgPoll(false); }, 6000);
+}
+function msgClose(){ msgS.open = false; clearInterval(msgS.timer); document.getElementById("msgSheet").hidden = true; msgUnread(); }
+async function msgSend(kind, text, payload){
+  var st = document.getElementById("msgStatus"); st.textContent = "";
+  if(msgS.busy) return; msgS.busy = true;
+  try{
+    var r = await syncFetch(syncCfg(), "/api/msg", "POST", { patient: msgPid(), kind: kind || "text", text: text || "", payload: payload || null, name: msgName() });
+    if(r.status === 200){ document.getElementById("msgInput").value = ""; document.getElementById("msgPick").hidden = true; await msgPoll(false); }
+    else st.textContent = (r.json && r.json.message) || "Envoi impossible.";
+  }catch(e){ st.textContent = "Pas de connexion : message non envoyé."; }
+  msgS.busy = false;
+}
+function msgPickRdv(){
+  var pk = document.getElementById("msgPick"), today = isoLocalDay(new Date()), pid = msgPid();
+  var l = agList().filter(function(a){ return a.patientId === pid && a.status !== "annule" && a.date >= today; }).sort(function(a, b){ return (a.date + a.start).localeCompare(b.date + b.start); }).slice(0, 12);
+  pk.innerHTML = l.length ? l.map(function(a){ return '<button type="button" data-msgrdv="' + escHtml(a.id) + '"><span style="font-size:22px;">📅</span><span><b>' + escHtml(fmtDate(a.date)) + ' à ' + escHtml(a.start) + '</b><br>' + escHtml(a.type || "Rendez-vous") + '</span></button>'; }).join("") : '<div class="tc-sub">Aucun rendez-vous à venir pour cet athlète dans l\'agenda.</div>';
+  pk.hidden = false;
+}
+function msgPickExo(q){
+  var pk = document.getElementById("msgPick"), nq = normTxt(q || "");
+  var l = exCatalog().filter(function(x){ return !nq || normTxt(x.name).indexOf(nq) !== -1; }).sort(function(a, b){ return a.name.localeCompare(b.name); }).slice(0, 40);
+  if(!pk.querySelector("input")){ pk.innerHTML = '<input type="search" id="msgExoSearch" placeholder="Chercher un exercice…" style="border:1px solid #dfe3ea; border-radius:12px; padding:10px 12px; font:inherit;"><div id="msgExoList" style="display:flex; flex-direction:column; gap:6px;"></div>'; document.getElementById("msgExoSearch").addEventListener("input", function(){ msgPickExo(this.value); }); }
+  document.getElementById("msgExoList").innerHTML = l.map(function(x){ return '<button type="button" data-msgexopick="' + escHtml(x.id) + '"><span class="msg-card" style="margin:0; padding:0; border:0; background:none;"><span class="th"' + (x.photo ? ' style="background-image:url(' + x.photo + ')"' : '') + '>' + (x.photo ? '' : '🏋️') + '</span></span><span><b>' + escHtml(x.name) + '</b><br><span class="tc-sub">' + escHtml(x.group || exKindLabel(x.kind)) + '</span></span></button>'; }).join("") || '<div class="tc-sub">Aucun exercice.</div>';
+  pk.hidden = false;
+}
+document.getElementById("msgCloseBtn").addEventListener("click", msgClose);
+document.getElementById("msgSheet").addEventListener("click", function(e){ if(e.target === this) msgClose(); });
+document.getElementById("msgSendBtn").addEventListener("click", function(){ var t = document.getElementById("msgInput").value.trim(); if(t) msgSend("text", t); });
+document.getElementById("msgInput").addEventListener("keydown", function(e){ if(e.key === "Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); var t = this.value.trim(); if(t) msgSend("text", t); } });
+document.getElementById("msgRdvBtn").addEventListener("click", function(){ var pk = document.getElementById("msgPick"); if(!pk.hidden && pk.querySelector("[data-msgrdv], .tc-sub") && !pk.querySelector("input")){ pk.hidden = true; return; } msgPickRdv(); });
+document.getElementById("msgExoBtn").addEventListener("click", function(){ var pk = document.getElementById("msgPick"); if(!pk.hidden && pk.querySelector("input")){ pk.hidden = true; return; } pk.innerHTML = ""; msgPickExo(""); });
+document.getElementById("msgPick").addEventListener("click", function(e){
+  var r = e.target.closest("[data-msgrdv]"), x = e.target.closest("[data-msgexopick]"), note = document.getElementById("msgInput").value.trim();
+  if(r){ var a = agList().find(function(z){ return z.id === r.dataset.msgrdv; }); if(a) msgSend("rdv", note || "Rappel de ton rendez-vous", { date: a.date, start: a.start, dur: a.dur, type: a.type || "" }); }
+  if(x){ var it = exCatalog().find(function(z){ return z.id === x.dataset.msgexopick; }); if(it) msgSend("exo", note, { kind: it.kind, name: it.name, group: it.group || "", photo: it.photo || "", desc: it.desc || "", tips: it.tips || "", errs: it.errs || "" }); }
+});
+document.getElementById("msgThread").addEventListener("click", function(e){
+  var c = e.target.closest("[data-msgexo]"); if(!c) return;
+  var m = msgS.msgs.find(function(z){ return String(z.id) === c.dataset.msgexo; }); if(!m || !m.payload) return;
+  var p = m.payload; exfOpen(null, "", null, { id: "m" + m.id, kind: ["exercise", "stretching", "isometric"].indexOf(p.kind) !== -1 ? p.kind : "exercise", name: String(p.name || "").slice(0, 80), group: String(p.group || "").slice(0, 60), photo: exGoodPhoto(p.photo) ? p.photo : undefined, desc: p.desc || undefined, tips: p.tips || undefined, errs: p.errs || undefined });
+});
+/* « Vu par » : le praticien marque une journée ; l'athlète la voit */
+async function msgSeenRefresh(){
+  if(!msgOk()) return;
+  try{ var r = await syncFetch(syncCfg(), "/api/msg?" + msgQ("since=2147483647"), "GET"); if(r.status === 200 && r.json){ msgS.seen = {}; r.json.seen.forEach(function(x){ msgS.seen[x.day] = x; }); } }catch(e){}
+  msgSeenShow();
+}
+function msgSeenShow(){
+  var d = (typeof dayModalDate !== "undefined") ? dayModalDate : null, s = d ? msgS.seen[d] : null;
+  if(msgIsAth()){ var l = document.getElementById("daySeenLine"); if(l){ l.hidden = !s; l.textContent = s ? "👁 Vu par " + (s.name || "ton praticien") + " · " + msgTime(s.at) : ""; } return; }
+  var b = document.getElementById("daySeenBtn"); if(!b) return;
+  b.textContent = s ? "✓ Vu par " + (s.name || "moi") + " à " + msgTime(s.at) + " (retirer)" : "👁 Marquer comme vu";
+  b.dataset.on = s ? "1" : "";
+}
+function msgDayOpen(){ msgSeenShow(); msgSeenRefresh(); }
+document.getElementById("daySeenBtn") && document.getElementById("daySeenBtn").addEventListener("click", async function(){
+  var d = dayModalDate, on = !!this.dataset.on; if(!d || !msgPid()) return;
+  if(!msgOk()){ alert("Connecte-toi d'abord au serveur."); return; }
+  var nm = on ? "" : msgName(), r = await syncFetch(syncCfg(), "/api/msg/seen", "POST", { patient: msgPid(), day: d, name: nm, off: on }).catch(function(){ return null; });
+  if(!r || r.status !== 200){ alert((r && r.json && r.json.message) || "Impossible pour l'instant."); return; }
+  if(on) delete msgS.seen[d]; else msgS.seen[d] = { day: d, at: new Date().toISOString(), name: nm };
+  msgSeenShow();
+});
+(function(){ var b = document.getElementById(msgIsAth() ? "msgFab" : "msgBtn"); if(b) b.addEventListener("click", msgOpen); })();
+setInterval(function(){ if(!document.hidden && !msgS.open) msgUnread(); }, 30000);
+setTimeout(msgUnread, 4000);
 function exfPhotoShow(){
   var box = document.getElementById("exfPhotoBox");
   box.style.backgroundImage = exf.photo ? 'url("' + exf.photo + '")' : "";
   box.textContent = exf.photo ? "" : "🏋️";
   box.hidden = exIsAthBuild() && !exf.photo && !exAthCanEdit(exCatalog().find(function(x){ return x.id === exf.id; }) || null);
 }
-function exfOpen(kind, name, id){
-  var it = id ? exCatalog().find(function(x){ return x.id === id; }) : exCatItem(kind, name);
-  var ro = exIsAthBuild() && !exAthCanEdit(it), athEd = exIsAthBuild() && !ro;
+function exfOpen(kind, name, id, obj){
+  var it = obj || (id ? exCatalog().find(function(x){ return x.id === id; }) : exCatItem(kind, name));
+  var ro = (exIsAthBuild() && !exAthCanEdit(it)) || !!obj || !!(it && it.shared), athEd = exIsAthBuild() && !ro;
   exf = { id: it ? it.id : null, kind: it ? it.kind : (kind || "exercise"), name: it ? it.name : (name || ""), photo: (it && it.photo) || "" };
   document.getElementById("exfTitle").textContent = exf.name || "Nouvel exercice";
   var sg = document.getElementById("exfGroup");
@@ -11920,7 +12079,7 @@ function exfOpen(kind, name, id){
   document.querySelectorAll("#exfSheet .exf-kine").forEach(function(x){ x.hidden = exIsAthBuild(); });
   document.getElementById("exfDesc").value = (it && it.desc) || ""; document.getElementById("exfTips").value = (it && it.tips) || ""; document.getElementById("exfErrs").value = (it && it.errs) || "";
   document.getElementById("exfEdit").hidden = ro; document.getElementById("exfView").hidden = !(ro || athEd);
-  document.getElementById("exfSaveBtn").hidden = ro; document.getElementById("exfDelBtn").hidden = exIsAthBuild() || !exf.id;
+  document.getElementById("exfSaveBtn").hidden = ro; document.getElementById("exfDelBtn").hidden = exIsAthBuild() || !exf.id || !!obj; document.getElementById("exfAddBtn").hidden = true;
   if(ro || athEd){
     var h = '';
     if(it && it.group) h += '<div class="exf-sec"><div style="color:var(--muted);font-size:13px;">' + escHtml(it.group) + '</div></div>';
