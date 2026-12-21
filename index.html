@@ -1080,6 +1080,79 @@
   .msg-pick{ display:flex; flex-direction:column; gap:6px; max-height:38vh; overflow-y:auto; }
   .msg-pick button{ text-align:left; display:flex; gap:10px; align-items:center; padding:8px; border-radius:12px; border:1px solid #dfe3ea; background:#fff; font:inherit; }
   .seen-btn{ margin-top:6px; }
+
+  #chatView{ position:fixed; left:0; right:0; top:0; bottom:0; z-index:120; background:#fff; display:flex; flex-direction:column; font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",sans-serif; }
+  #chatView[hidden]{ display:none; }
+  #exfSheet{ z-index:140 !important; }
+  .ch-head{ position:relative; display:flex; align-items:flex-start; min-height:92px; padding:calc(14px + env(safe-area-inset-top)) 6px 8px; background:rgba(247,247,248,.92); -webkit-backdrop-filter:saturate(180%) blur(20px); backdrop-filter:saturate(180%) blur(20px); border-bottom:.5px solid #d1d1d6; flex-shrink:0; }
+  .ch-back{ display:flex; align-items:center; gap:0; border:0; background:none; color:#007aff; font-size:17px; padding:10px 8px; min-width:92px; cursor:pointer; }
+  .ch-title{ position:absolute; left:50%; transform:translateX(-50%); bottom:8px; display:flex; flex-direction:column; align-items:center; gap:3px; pointer-events:none; max-width:55%; }
+  .ch-av{ width:38px; height:38px; border-radius:50%; color:#fff; font-weight:600; font-size:15px; display:flex; align-items:center; justify-content:center; background:#9ca3af; }
+  .ch-name{ font-size:11.5px; color:#111; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+  .ch-body{ flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:8px 12px 10px; }
+  .ch-day{ text-align:center; font-size:11.5px; color:#8e8e93; margin:14px 0 8px; }
+  .ch-row{ display:flex; margin-top:2px; }
+  .ch-row.first{ margin-top:7px; }
+  .ch-row.me{ justify-content:flex-end; }
+  .ch-b{ position:relative; max-width:76%; padding:8px 13px; border-radius:19px; font-size:17px; line-height:1.28; background:#e9e9eb; color:#000; word-wrap:break-word; overflow-wrap:anywhere; white-space:pre-wrap; }
+  .ch-row.me .ch-b{ background:#007aff; color:#fff; }
+  .ch-row.pend .ch-b{ opacity:.6; }
+  .ch-row.last .ch-b::before, .ch-row.last .ch-b::after{ content:""; position:absolute; bottom:0; height:18px; }
+  .ch-row.me.last .ch-b::before{ right:-7px; width:20px; background:#007aff; border-bottom-left-radius:16px 14px; }
+  .ch-row.me.last .ch-b::after{ right:-26px; width:26px; background:#fff; border-bottom-left-radius:10px; }
+  .ch-row:not(.me).last .ch-b::before{ left:-7px; width:20px; background:#e9e9eb; border-bottom-right-radius:16px 14px; }
+  .ch-row:not(.me).last .ch-b::after{ left:-26px; width:26px; background:#fff; border-bottom-right-radius:10px; }
+  .ch-state{ text-align:right; font-size:11.5px; color:#8e8e93; margin:3px 4px 0 0; font-weight:500; }
+  .ch-empty{ text-align:center; color:#8e8e93; margin-top:80px; line-height:1.6; font-size:15px; }
+  .ch-card{ display:flex; gap:10px; align-items:center; margin:4px -6px -2px; padding:8px; border-radius:14px; background:rgba(255,255,255,.96); color:#111; white-space:normal; cursor:pointer; }
+  .ch-b.cardonly{ padding:5px; background:transparent !important; }
+  .ch-b.cardonly::before, .ch-b.cardonly::after{ display:none; }
+  .ch-card{ box-shadow:0 0 0 .5px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.08); }
+  .ch-card .th{ width:54px; height:54px; border-radius:11px; background:#eef2f7 center/cover no-repeat; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:24px; }
+  .ch-card b{ display:block; font-size:15px; font-weight:600; } .ch-card span{ font-size:13px; color:#007aff; }
+  .ch-err{ color:#d70015; font-size:13px; padding:0 16px 4px; min-height:0; }
+  .ch-foot{ display:flex; align-items:flex-end; gap:8px; padding:8px 10px calc(8px + env(safe-area-inset-bottom)); background:#fff; border-top:.5px solid #e5e5ea; flex-shrink:0; }
+  .ch-plus{ width:34px; height:34px; border-radius:50%; border:0; background:#e9e9eb; color:#6b6b70; font-size:24px; line-height:1; flex-shrink:0; margin-bottom:1px; }
+  .ch-plus[hidden]{ display:none; }
+  .ch-pill{ flex:1; display:flex; align-items:flex-end; border:1px solid #c7c7cc; border-radius:19px; padding:2px 4px 2px 14px; background:#fff; }
+  .ch-pill textarea{ flex:1; border:0; outline:0; resize:none; font:inherit; font-size:17px; padding:6px 0; max-height:120px; background:transparent; min-height:28px; }
+  .ch-send{ width:30px; height:30px; margin:2px 0 2px 4px; border-radius:50%; border:0; background:#007aff; color:#fff; display:flex; align-items:center; justify-content:center; opacity:0; transform:scale(.6); transition:all .15s; pointer-events:none; flex-shrink:0; }
+  .ch-send.on{ opacity:1; transform:scale(1); pointer-events:auto; }
+  .ch-menu{ margin:0 10px 6px; background:#fff; border-radius:14px; box-shadow:0 4px 24px rgba(0,0,0,.18); overflow:hidden; align-self:flex-start; }
+  .ch-menu[hidden], .ch-pick[hidden]{ display:none; }
+  .ch-menu button{ display:flex; gap:12px; align-items:center; width:100%; padding:13px 16px; border:0; border-bottom:.5px solid #eee; background:#fff; font:inherit; font-size:16px; text-align:left; }
+  .ch-menu .ic{ font-size:20px; }
+  .ch-pick{ margin:0 10px 6px; background:#fff; border-radius:16px; box-shadow:0 4px 24px rgba(0,0,0,.18); max-height:42vh; overflow-y:auto; padding:6px 0; }
+  .ch-pk-h{ font-size:13px; font-weight:600; color:#8e8e93; text-transform:uppercase; letter-spacing:.3px; padding:8px 16px 4px; }
+  .ch-pk-s{ width:calc(100% - 24px); margin:4px 12px 6px; border:0; background:#eeeef0; border-radius:10px; padding:9px 12px; font:inherit; font-size:16px; }
+  .ch-pk-r{ display:flex; gap:12px; align-items:center; width:100%; padding:8px 16px; border:0; background:#fff; font:inherit; text-align:left; }
+  .ch-pk-r small{ color:#8e8e93; font-size:13px; }
+  .ch-pk-r .th{ width:44px; height:44px; border-radius:10px; background:#eef2f7 center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+  .ch-pk-r .ic{ font-size:24px; width:44px; text-align:center; }
+  .ch-pk-e{ padding:10px 16px; color:#8e8e93; font-size:14px; }
+  .ml-wrap{ max-width:760px; margin:0 auto; padding:0 6px 60px; }
+  .ml-title{ font-size:34px; font-weight:700; letter-spacing:-.5px; margin:2px 4px 10px; }
+  .ml-sec{ font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.4px; color:#8e8e93; margin:20px 6px 4px; }
+  .ml-row{ position:relative; display:flex; align-items:center; gap:12px; width:100%; padding:10px 6px 10px 22px; border:0; border-bottom:.5px solid #e5e5ea; background:transparent; font:inherit; text-align:left; cursor:pointer; border-radius:0; }
+  .ml-row:active{ background:#f2f2f4; }
+  .ml-dot{ position:absolute; left:6px; top:50%; width:10px; height:10px; margin-top:-5px; border-radius:50%; background:transparent; }
+  .ml-row.unread .ml-dot{ background:#007aff; }
+  .ml-av{ width:50px; height:50px; border-radius:50%; color:#fff; font-weight:600; font-size:18px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .ml-mid{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+  .ml-top{ display:flex; justify-content:space-between; gap:8px; align-items:baseline; }
+  .ml-top b{ font-size:17px; font-weight:600; color:#111; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ml-top i{ font-style:normal; font-size:14px; color:#8e8e93; flex-shrink:0; }
+  .ml-pv{ font-size:15px; color:#8e8e93; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; line-height:1.3; }
+  .ml-row.unread .ml-pv{ color:#3c3c43; }
+  .ml-row .msg-badge{ margin-left:0; flex-shrink:0; background:#007aff; }
+  .ml-empty{ color:#8e8e93; font-size:14px; padding:10px 6px; }
+  .ml-card{ background:#f2f2f7; border-radius:16px; padding:14px; margin:6px 4px 4px; display:flex; flex-direction:column; gap:4px; }
+  .ml-card span{ font-size:13px; color:#6b6b70; }
+  .ml-card div{ display:flex; gap:8px; margin-top:8px; }
+  .ml-card input{ flex:1; border:0; border-radius:10px; padding:11px 12px; font:inherit; font-size:16px; background:#fff; }
+  .ml-card button{ border:0; border-radius:10px; background:#007aff; color:#fff; font-weight:600; padding:0 18px; }
+  .msg-badge.nav{ position:absolute; top:2px; right:8px; margin:0; }
+  #navMsgBtn{ position:relative; }
 </style>
 </head>
 <body>
@@ -1141,10 +1214,13 @@
     </div>
 
     <div id="msgTabView" hidden>
-      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 10px;"><h2 style="margin:0;">💬 Messages</h2></div>
-      <div id="msgTabMsg" class="sync-msg" role="status"></div>
-      <div class="today-h">Athlètes</div><div id="msgTabAth"></div>
-      <div class="today-h" style="margin-top:14px;">Confrères</div><div id="msgTabPm"></div>
+      <div class="ml-wrap">
+        <div class="ml-title">Messages</div>
+        <div id="mlName"></div>
+        <div id="mlMsg" class="tc-sub"></div>
+        <div class="ml-sec">Athlètes</div><div id="mlAth"></div>
+        <div class="ml-sec">Confrères</div><div id="mlPm"></div>
+      </div>
     </div>
     <div id="exlibView" hidden>
       <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 10px;"><h2 style="margin:0;">🏋️ Exercices</h2><span style="display:flex; gap:8px;"><button type="button" class="btn-ghost" id="exlibColBtn" style="min-height:40px;" aria-label="Couleurs des exercices">🎨 Couleurs</button><button type="button" class="btn-ghost" id="exlibBankBtn" style="min-height:40px;" aria-label="Choisir la banque affichée">⚙</button><button type="button" class="btn-primary" id="exlibAddBtn" style="min-height:40px;">+ Nouvel</button></span></div>
@@ -2091,25 +2167,16 @@
   </div>
 </div>
 
-<div id="pmSheet" class="sheet-overlay" style="z-index:100;" hidden>
-  <div class="sheet" role="dialog" aria-label="Confrères">
-    <div class="sheet-handle"></div>
-    <div class="sheet-head"><h3>Messages entre confrères</h3><button type="button" class="icon-btn" id="pmCloseBtn" aria-label="Fermer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="sheet-body"><div id="pmList"></div><div id="pmMsg" class="sync-msg" role="status"></div></div>
+<div id="chatView" hidden>
+  <div class="ch-head">
+    <button type="button" class="ch-back" id="chBack"><svg width="13" height="22" viewBox="0 0 13 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:4px;"><path d="M11 2L2 11l9 9"/></svg><span id="chBackTxt">Messages</span></button>
+    <div class="ch-title"><div class="ch-av" id="chAv"></div><div class="ch-name" id="chName"></div></div>
   </div>
-</div>
-<div id="msgSheet" class="sheet-overlay" style="z-index:100;" hidden>
-  <div class="sheet" role="dialog" aria-label="Messages">
-    <div class="sheet-handle"></div>
-    <div class="sheet-head"><h3 id="msgTitle">Messages</h3><button type="button" class="icon-btn" id="msgCloseBtn" aria-label="Fermer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="sheet-body" id="msgBody"><div class="msg-thread" id="msgThread"></div></div>
-    <div class="sheet-foot">
-      <div id="msgPick" class="msg-pick" hidden></div>
-      <div class="chip-row" id="msgActions" hidden><button type="button" class="chip-btn" id="msgRdvBtn">📅 Rappel de RDV</button><button type="button" class="chip-btn" id="msgExoBtn">🏋️ Exercice</button></div>
-      <div style="display:flex; gap:8px; align-items:flex-end;"><textarea id="msgInput" rows="1" placeholder="Écrire un message…" style="flex:1; min-height:44px; max-height:120px; border:1px solid #dfe3ea; border-radius:14px; padding:10px 12px; font:inherit; resize:none;"></textarea><button type="button" class="btn-primary" id="msgSendBtn" style="min-height:44px;">Envoyer</button></div>
-      <div id="msgStatus" class="sync-msg" role="status"></div>
-    </div>
-  </div>
+  <div class="ch-body" id="chBody"><div id="chThread"></div></div>
+  <div id="chMenu" class="ch-menu" hidden></div>
+  <div id="chPick" class="ch-pick" hidden></div>
+  <div id="chErr" class="ch-err" role="status"></div>
+  <div class="ch-foot"><button type="button" class="ch-plus" id="chPlus" aria-label="Joindre">+</button><div class="ch-pill"><textarea id="chInput" rows="1" placeholder="Message" aria-label="Message"></textarea><button type="button" class="ch-send" id="chSend" aria-label="Envoyer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5 11l7-7 7 7"/></svg></button></div></div>
 </div>
 
 <div id="exColSheet" class="sheet-overlay" style="z-index:100;" hidden>
@@ -11669,7 +11736,7 @@ function niceTop(max){
 }
 function svgBars(labels, series, ariaLabel){
   var W = 640, H = 230, ml = 32, mr = 8, mt = 16, mb = 34, iw = W - ml - mr, ih = H - mt - mb, n = labels.length, max = 1;
-  series.forEach(function(se){ se.values.forEach(function(v){ if(v > max) max = v; }); });
+  series.forEach(function(se){ se.values.forEach(function(v, vi){ var t = v + ((se.future && se.future[vi]) || 0); if(t > max) max = t; }); });
   var nt = niceTop(max), slot = iw / n, gap = 3, bw = Math.max(3, Math.min(26, (slot - 6) / series.length - gap)), every = Math.ceil(n / 12), h = '<svg class="st-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + escHtml(ariaLabel) + '">';
   for(var g = 0; g <= 4; g++){
     var yv = mt + ih - (g / 4) * ih;
@@ -11678,9 +11745,10 @@ function svgBars(labels, series, ariaLabel){
   labels.forEach(function(lb, i){
     var gx = ml + slot * i + slot / 2 - (series.length * (bw + gap) - gap) / 2;
     series.forEach(function(se, k){
-      var v = se.values[i], bh = (v / nt.top) * ih, x = gx + k * (bw + gap);
+      var v = se.values[i], fu = (se.future && se.future[i]) || 0, tot = v + fu, bh = (v / nt.top) * ih, th = (tot / nt.top) * ih, x = gx + k * (bw + gap);
+      if(fu > 0) h += '<rect x="' + x + '" y="' + (mt + ih - th) + '" width="' + bw + '" height="' + th + '" rx="3" fill="' + se.color + '" fill-opacity=".28" stroke="' + se.color + '" stroke-width="1.2" stroke-dasharray="3 2"/>';
       h += '<rect x="' + x + '" y="' + (mt + ih - bh) + '" width="' + bw + '" height="' + Math.max(bh, v > 0 ? 1 : 0) + '" rx="3" fill="' + se.color + '"/>';
-      if(n <= 16 && v > 0) h += '<text x="' + (x + bw / 2) + '" y="' + (mt + ih - bh - 4) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0B1220">' + v + '</text>';
+      if(n <= 16 && tot > 0) h += '<text x="' + (x + bw / 2) + '" y="' + (mt + ih - th - 4) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0B1220">' + tot + '</text>';
     });
     if(i % every === 0) h += '<text x="' + (ml + slot * i + slot / 2) + '" y="' + (H - 14) + '" text-anchor="middle" font-size="10.5" fill="#8a93a3">' + escHtml(lb) + '</text>';
   });
@@ -11722,14 +11790,19 @@ function renderStats(){
     return;
   }
   /* ----- indicateurs de la période (rendez-vous passés, hors annulés) ----- */
-  var pw = {}, seen = {}, weeks = [], pats = [], rdvs = [];
+  var pw = {}, seen = {}, weeks = [], pats = [], rdvs = [], patsF = [], rdvsF = [];
   venus.forEach(function(a){ seen[a.patientId] = 1; (pw[a.patientId] = pw[a.patientId] || {})[weekStartOf(a.date)] = 1; });
   var patientWeeks = 0; Object.keys(pw).forEach(function(k){ patientWeeks += Object.keys(pw[k]).length; });
   var freq = patientWeeks ? venus.length / patientWeeks : 0;
   for(var i = 0; i < stWeeks; i++){
     var ws = addDaysToDate(firstMon, 7 * i), set2 = {}, c = 0;
     venus.forEach(function(a){ if(weekStartOf(a.date) === ws){ set2[a.patientId] = 1; c++; } });
-    weeks.push(new Date(ws + "T00:00:00").toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" })); pats.push(Object.keys(set2).length); rdvs.push(c);
+    var fp = 0, fr = 0;
+    if(ws === thisMon){
+      var setW = {}, cW = 0; live.forEach(function(a){ if(a.status !== "absent" && a.date >= thisMon && a.date <= thisSun){ setW[a.patientId] = 1; cW++; } });
+      fp = Math.max(0, Object.keys(setW).length - Object.keys(set2).length); fr = Math.max(0, cW - c);
+    }
+    weeks.push(new Date(ws + "T00:00:00").toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }) + (ws === thisMon ? " ●" : "")); pats.push(Object.keys(set2).length); rdvs.push(c); patsF.push(fp); rdvsF.push(fr);
   }
   var kpi = function(v, l){ return '<div class="st-kpi"><div class="v">' + v + '</div><div class="l">' + l + '</div></div>'; };
   var oldCancel = agList().filter(function(a){ return a.status === "annule" && a.date >= firstMon && a.date <= today; }).length;
@@ -11741,7 +11814,7 @@ function renderStats(){
     kpi(frDec(round1(venus.length / stWeeks)), 'rendez-vous honorés par semaine (moyenne sur ' + stWeeks + ' sem.)') +
     (oldCancel ? kpi(oldCancel, 'annulé(s) (anciens rendez-vous)') : '') + '</div>';
   if(stWeeks >= 4){
-    h += '<div class="st-card"><h3>Patients et rendez-vous par semaine</h3>' + svgBars(weeks, [{ name: "Patients", color: "#007BFF", values: pats }, { name: "Rendez-vous", color: "#c9ced8", values: rdvs }], "Patients différents et rendez-vous par semaine") + '<div class="st-legend"><span><i style="background:#007BFF;"></i>Patients différents</span><span><i style="background:#c9ced8;"></i>Rendez-vous honorés</span><span>Semaines commençant le (jj/mm)</span></div></div>';
+    h += '<div class="st-card"><h3>Patients et rendez-vous par semaine</h3>' + svgBars(weeks, [{ name: "Patients", color: "#007BFF", values: pats, future: patsF }, { name: "Rendez-vous", color: "#c9ced8", values: rdvs, future: rdvsF }], "Patients différents et rendez-vous par semaine") + '<div class="st-legend"><span><i style="background:#007BFF;"></i>Patients différents</span><span><i style="background:#c9ced8;"></i>Rendez-vous honorés</span><span>Semaines commençant le (jj/mm)</span><span>● semaine en cours : en pointillés = rendez-vous déjà calés à venir</span></div></div>';
   }
   var types = agTypes().map(function(t){ return { label: t.name, color: t.color, value: venus.filter(function(a){ return a.type === t.name; }).length }; });
   var known = {}; types.forEach(function(t){ known[t.label] = 1; });
@@ -12088,121 +12161,237 @@ document.getElementById("exBankGrantBtn").addEventListener("click", async functi
 document.getElementById("exlibBankBack").addEventListener("click", function(){ exBankSelect(null); });
 document.getElementById("exlibBankAddAll").addEventListener("click", function(){ if(exlibBank && exBankItems.length && !exBankLoading && confirm("Ajouter " + exBankItems.length + " exercices à ta banque ? Ceux que tu as déjà ne sont pas modifiés.")) exBankAdd(exBankItems); });
 document.getElementById("exfAddBtn").addEventListener("click", function(){ if(exfForeign){ exBankAdd([exfForeign]); exfClose(); } });
-/* ===== Messagerie praticien <-> athlète + « Vu par » ===== */
-var msgPeer = null;
-function msgMe(){ return msgPeer ? "me" : (msgIsAth() ? "a" : "k"); }
-function msgReadSend(){ return msgPeer ? syncFetch(syncCfg(), "/api/pm/read", "POST", { with: msgPeer.id }) : syncFetch(syncCfg(), "/api/msg/read", "POST", { patient: msgPid() }); }
-var msgS = { msgs: [], last: 0, readOther: "", seen: {}, timer: null, open: false, mode: "", busy: false };
+/* ===== Messagerie (style iMessage) : athlètes, confrères, « Vu par » ===== */
+function exBrokenPhoto(p){ return typeof p === "string" && p.length === 5000; }
+function exGoodPhoto(p){ return typeof p === "string" && p.length > 1000 && !exBrokenPhoto(p) && /^data:image\/(jpeg|png|webp);base64,/.test(p); }
+var msgPeer = null, msgPidOverride = "", msgSeen = {}, msgAllUnread = 0, pmAllUnread = 0, pmContacts = [], mlThreads = {};
+var CH = { open: false, msgs: [], last: 0, readOther: "", timer: null, busy: false, title: "", peerName: "", rendered: false, readSent: "", kind: "" };
 function msgIsAth(){ return !!document.getElementById("msgFab"); }
-var msgPidOverride = "";
 function msgPid(){ if(msgIsAth()) return ""; if(msgPidOverride) return msgPidOverride; var p = getSelectedPatient(); return p ? p.id : ""; }
 function msgQ(extra){ var p = msgPid(); return (p ? "patient=" + encodeURIComponent(p) : "") + (extra ? (p ? "&" : "") + extra : ""); }
+function msgOk(){ var c = syncCfg(); return !!(c.url && c.token); }
+function msgMe(){ return msgPeer ? "me" : (msgIsAth() ? "a" : "k"); }
+function msgTime(iso){ var d = new Date(iso); return isNaN(d) ? "" : String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+function msgDayLabel(iso){
+  var d = new Date(iso); if(isNaN(d)) return "";
+  var t = isoLocalDay(new Date()), k = isoLocalDay(d), y = isoLocalDay(new Date(Date.now() - 864e5));
+  return k === t ? "Aujourd'hui" : k === y ? "Hier" : fmtDate(k);
+}
+function niceName(email, name){
+  if(name) return name;
+  var l = String(email || "").split("@")[0].replace(/\d+$/, "").replace(/[._-]+/g, " ").trim();
+  return l ? l.replace(/\b\w/g, function(c){ return c.toUpperCase(); }) : "Praticien";
+}
+function initialsOf(n){ var p = String(n || "?").trim().split(/\s+/); return ((p[0] || "?")[0] + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase(); }
+function avColor(n){ var h = 0, s = String(n || ""); for(var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return "linear-gradient(160deg, hsl(" + h + ",55%,62%), hsl(" + ((h + 25) % 360) + ",55%,48%))"; }
+function msgMyName(){ try{ return localStorage.getItem("horusCoachName") || ""; }catch(e){ return ""; } }
 function msgName(){
   if(msgIsAth()) return "";
-  var n = ""; try{ n = localStorage.getItem("horusCoachName") || ""; }catch(e){}
-  if(!n){ n = (prompt("Quel prénom tes athlètes doivent-ils voir ? (ex. Baptiste)", "") || "").trim().slice(0, 40); if(n){ try{ localStorage.setItem("horusCoachName", n); }catch(e){} } }
+  var n = msgMyName();
+  if(!n){ n = (prompt("Quel prénom doivent voir tes athlètes et confrères ? (ex. Baptiste)", "") || "").trim().slice(0, 40); if(n) msgSaveName(n); }
   return n || "Ton praticien";
 }
-function msgOk(){ var c = syncCfg(); return !!(c.url && c.token); }
-function msgTime(iso){ var d = new Date(iso); return isNaN(d) ? "" : String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
-function msgDayLabel(iso){ var d = new Date(iso); return isNaN(d) ? "" : fmtDate(isoLocalDay(d)); }
-function msgRender(){
-  var box = document.getElementById("msgThread"), side = msgMe(), h = "", prevDay = "";
-  msgS.msgs.forEach(function(m){
-    var day = msgDayLabel(m.at); if(day !== prevDay){ h += '<div class="tc-sub" style="text-align:center;">' + escHtml(day) + '</div>'; prevDay = day; }
-    var mine = m.from === side, body = m.text ? escHtml(m.text) : "", card = "", p = m.payload || {};
-    if(m.kind === "rdv"){ card = '<div class="msg-card" style="cursor:default;"><div class="th">📅</div><div><b>' + escHtml(fmtDate(p.date || "")) + (p.start ? " à " + escHtml(p.start) : "") + '</b>' + escHtml((p.type || "Rendez-vous") + (p.dur ? " · " + p.dur + " min" : "")) + '</div></div>'; }
-    if(m.kind === "exo"){ card = '<div class="msg-card" data-msgexo="' + m.id + '"><div class="th"' + (exGoodPhoto(p.photo) ? ' style="background-image:url(' + p.photo + ')"' : "") + '>' + (exGoodPhoto(p.photo) ? "" : "🏋️") + '</div><div><b>' + escHtml(p.name || "Exercice") + '</b>Voir la fiche</div></div>'; }
-    h += '<div class="msg-b' + (mine ? " me" : "") + '">' + body + card + '<span class="mt">' + msgTime(m.at) + (mine && msgS.readOther && m.at <= msgS.readOther ? " · vu ✓" : "") + (!mine && !msgIsAth() ? "" : "") + '</span></div>';
-  });
-  var atBottom = box.parentNode.scrollHeight - box.parentNode.scrollTop - box.parentNode.clientHeight < 80;
-  box.innerHTML = h || '<div class="tc-sub" style="text-align:center;">Aucun message pour l\'instant.</div>';
-  if(atBottom || !msgS.rendered) box.parentNode.scrollTop = box.parentNode.scrollHeight;
-  msgS.rendered = true;
+function msgSaveName(n){
+  n = String(n || "").trim().slice(0, 40); if(!n) return;
+  try{ localStorage.setItem("horusCoachName", n); }catch(e){}
+  if(msgOk()) syncFetch(syncCfg(), "/api/profile", "POST", { name: n }).catch(function(){});
 }
-async function msgPoll(full){
+async function msgSyncName(){
+  if(msgIsAth() || !msgOk()) return;
+  try{
+    var r = await syncFetch(syncCfg(), "/api/me", "GET"); if(r.status !== 200 || !r.json) return;
+    var mine = msgMyName();
+    if(mine && r.json.name !== mine) syncFetch(syncCfg(), "/api/profile", "POST", { name: mine }).catch(function(){});
+    else if(!mine && r.json.name){ try{ localStorage.setItem("horusCoachName", r.json.name); }catch(e){} }
+  }catch(e){}
+}
+/* ---------- conversation plein écran ---------- */
+function chEl(id){ return document.getElementById(id); }
+function chFitViewport(){ var v = window.visualViewport, el = chEl("chatView"); if(el && v && !el.hidden){ el.style.height = v.height + "px"; el.style.top = v.offsetTop + "px"; } }
+if(window.visualViewport){ window.visualViewport.addEventListener("resize", chFitViewport); window.visualViewport.addEventListener("scroll", chFitViewport); }
+function chRender(){
+  var body = chEl("chBody"), side = msgMe(), h = "", prev = null;
+  var msgs = CH.msgs, lastMine = -1;
+  msgs.forEach(function(m, i){ if(m.from === side && !m.pending) lastMine = i; });
+  msgs.forEach(function(m, i){
+    var mine = m.from === side, t = new Date(m.at).getTime(), nx = msgs[i + 1], pv = msgs[i - 1];
+    if(!pv || t - new Date(pv.at).getTime() > 3600000 || msgDayLabel(pv.at) !== msgDayLabel(m.at)) h += '<div class="ch-day"><b>' + escHtml(msgDayLabel(m.at)) + '</b> ' + escHtml(msgTime(m.at)) + '</div>';
+    var grpNext = nx && nx.from === m.from && new Date(nx.at).getTime() - t < 120000 && msgDayLabel(nx.at) === msgDayLabel(m.at);
+    var grpPrev = pv && pv.from === m.from && t - new Date(pv.at).getTime() < 120000 && msgDayLabel(pv.at) === msgDayLabel(m.at);
+    var p = m.payload || {}, card = "";
+    if(m.kind === "rdv") card = '<div class="ch-card" style="cursor:default;"><div class="th">📅</div><div><b>' + escHtml(fmtDate(p.date || "")) + (p.start ? " à " + escHtml(p.start) : "") + '</b><span>' + escHtml((p.type || "Rendez-vous") + (p.dur ? " · " + p.dur + " min" : "")) + '</span></div></div>';
+    if(m.kind === "exo") card = '<div class="ch-card" data-chexo="' + m.id + '"><div class="th"' + (exGoodPhoto(p.photo) ? ' style="background-image:url(' + p.photo + ')"' : "") + '>' + (exGoodPhoto(p.photo) ? "" : "🏋️") + '</div><div><b>' + escHtml(p.name || "Exercice") + '</b><span>Voir la fiche ›</span></div></div>';
+    var hasText = !!m.text && !(m.kind !== "text" && (m.text === "Rappel de ton rendez-vous" && false));
+    h += '<div class="ch-row' + (mine ? " me" : "") + (grpNext ? "" : " last") + (grpPrev ? "" : " first") + (m.pending ? " pend" : "") + '"><div class="ch-b' + (card && !m.text ? " cardonly" : "") + '">' + (m.text ? escHtml(m.text) : "") + card + '</div></div>';
+    if(i === lastMine) h += '<div class="ch-state">' + (CH.readOther && m.at <= CH.readOther ? "Lu " + escHtml(msgTime(CH.readOther)) : "Distribué") + '</div>';
+  });
+  var bx = chEl("chBody"), near = bx.scrollHeight - bx.scrollTop - bx.clientHeight < 120;
+  chEl("chThread").innerHTML = h || '<div class="ch-empty">Aucun message pour l\'instant.<br>Écris le premier 👋</div>';
+  if(near || !CH.rendered) bx.scrollTop = bx.scrollHeight;
+  CH.rendered = true;
+}
+async function chPoll(full){
   if(!msgOk()) return;
   try{
-    var r = await syncFetch(syncCfg(), msgPeer ? "/api/pm?with=" + msgPeer.id + (full ? "" : "&since=" + msgS.last) : "/api/msg?" + msgQ(full ? "" : "since=" + msgS.last), "GET");
+    var url = msgPeer ? "/api/pm?with=" + msgPeer.id + (full ? "" : "&since=" + CH.last) : "/api/msg?" + msgQ(full ? "" : "since=" + CH.last);
+    var r = await syncFetch(syncCfg(), url, "GET");
     if(r.status !== 200 || !r.json) return;
-    if(full){ msgS.msgs = r.json.msgs; } else r.json.msgs.forEach(function(m){ if(!msgS.msgs.some(function(x){ return x.id === m.id; })) msgS.msgs.push(m); });
-    msgS.last = msgS.msgs.reduce(function(a, m){ return Math.max(a, m.id); }, 0);
-    msgS.readOther = r.json.readOther || ""; if(!msgPeer){ msgS.seen = {}; (r.json.seen || []).forEach(function(x){ msgS.seen[x.day] = x; }); }
-    if(msgS.open){ msgRender(); if(msgS.msgs.some(function(m){ return m.from !== msgMe() && m.at > (msgS.readSent || ""); })){ msgS.readSent = new Date().toISOString(); msgReadSend().catch(function(){}); msgUnread(); pmUnread(); } }
+    var keep = CH.msgs.filter(function(m){ return m.pending; });
+    if(full) CH.msgs = r.json.msgs; else r.json.msgs.forEach(function(m){ if(!CH.msgs.some(function(x){ return x.id === m.id; })) CH.msgs.push(m); });
+    CH.msgs = CH.msgs.filter(function(m){ return !m.pending; });
+    CH.last = CH.msgs.reduce(function(a, m){ return Math.max(a, m.id); }, 0);
+    CH.msgs = CH.msgs.concat(keep);
+    CH.readOther = r.json.readOther || "";
+    if(!msgPeer){ msgSeen = {}; (r.json.seen || []).forEach(function(x){ msgSeen[x.day] = x; }); }
+    if(msgIsAth() && r.json.peerName){ CH.peerName = r.json.peerName; chEl("chName").textContent = CH.peerName; chEl("chAv").textContent = initialsOf(CH.peerName); chEl("chAv").style.background = avColor(CH.peerName); }
+    if(CH.open){
+      chRender();
+      if(CH.msgs.some(function(m){ return !m.pending && m.from !== msgMe() && m.at > (CH.readSent || ""); })){ CH.readSent = new Date().toISOString(); chReadSend(); }
+    }
   }catch(e){}
+}
+function chReadSend(){ var p = msgPeer ? syncFetch(syncCfg(), "/api/pm/read", "POST", { with: msgPeer.id }) : syncFetch(syncCfg(), "/api/msg/read", "POST", { patient: msgPid() }); p.then(function(){ msgUnread(); pmUnread(); }).catch(function(){}); }
+async function msgOpen(){
+  if(!msgOk()){ alert("Connecte-toi d'abord au serveur (Mode et réglages)."); return; }
+  if(!msgIsAth() && !msgPeer && !msgPid()) return;
+  var ath = msgIsAth(), title, sub = "";
+  if(msgPeer) title = niceName(msgPeer.email, msgPeer.name);
+  else if(ath) title = CH.peerName || "Ton kiné";
+  else { var pp = state.patients.find(function(x){ return x.id === msgPid(); }); title = pp ? pp.name : "Athlète"; }
+  CH = { open: true, msgs: [], last: 0, readOther: "", timer: null, busy: false, title: title, peerName: ath ? (CH.peerName || "") : "", rendered: false, readSent: "", kind: msgPeer ? "peer" : ath ? "ath" : "pat" };
+  chEl("chName").textContent = title; chEl("chAv").textContent = initialsOf(title); chEl("chAv").style.background = avColor(title);
+  chEl("chBackTxt").textContent = ath ? "Fermer" : (appMode === "messages" || msgPeer ? "Messages" : "Retour");
+  chEl("chPlus").hidden = ath; chEl("chPick").hidden = true; chEl("chMenu").hidden = true; chEl("chInput").value = ""; chEl("chErr").textContent = ""; chSendState();
+  chEl("chatView").hidden = false; chFitViewport(); chRender();
+  await chPoll(true);
+  CH.readSent = new Date().toISOString(); chReadSend();
+  CH.timer = setInterval(function(){ if(!document.hidden) chPoll(false); }, 5000);
+  if(!/(iPhone|iPad)/.test(navigator.userAgent)) setTimeout(function(){ try{ chEl("chInput").focus(); }catch(e){} }, 120);
+}
+function chClose(){
+  CH.open = false; clearInterval(CH.timer); chEl("chatView").hidden = true; chEl("chatView").style.height = "";
+  msgPeer = null; msgPidOverride = ""; msgUnread(); pmUnread(); if(appMode === "messages") renderMsgTab();
+}
+function chSendState(){ var v = chEl("chInput").value.trim(); chEl("chSend").classList.toggle("on", !!v); var ta = chEl("chInput"); ta.style.height = "auto"; ta.style.height = Math.min(120, ta.scrollHeight) + "px"; }
+async function chSend(kind, text, payload){
+  if(CH.busy) return; var me = msgMe(); text = text || "";
+  var tmp = { id: -Date.now(), from: me, text: text, kind: kind || "text", payload: payload || null, at: new Date().toISOString(), pending: true };
+  CH.msgs.push(tmp); chEl("chInput").value = ""; chSendState(); chEl("chPick").hidden = true; chEl("chMenu").hidden = true; chEl("chErr").textContent = ""; chRender();
+  CH.busy = true;
+  try{
+    var body = msgPeer ? { with: msgPeer.id, kind: kind || "text", text: text, payload: payload || null, name: msgName() } : { patient: msgPid(), kind: kind || "text", text: text, payload: payload || null, name: msgName() };
+    var r = await syncFetch(syncCfg(), msgPeer ? "/api/pm" : "/api/msg", "POST", body);
+    if(r.status !== 200){ CH.msgs = CH.msgs.filter(function(m){ return m !== tmp; }); chEl("chErr").textContent = (r.json && r.json.message) || "Message non envoyé."; if(kind === "text" || !kind) chEl("chInput").value = text; chSendState(); chRender(); }
+    else { CH.msgs = CH.msgs.filter(function(m){ return m !== tmp; }); await chPoll(false); }
+  }catch(e){ CH.msgs = CH.msgs.filter(function(m){ return m !== tmp; }); chEl("chErr").textContent = "Pas de connexion : message non envoyé."; if(!kind || kind === "text") chEl("chInput").value = text; chSendState(); chRender(); }
+  CH.busy = false;
+}
+function chPickRdv(){
+  var pk = chEl("chPick"), today = isoLocalDay(new Date()), pid = msgPid();
+  var l = agList().filter(function(a){ return a.patientId === pid && a.status !== "annule" && a.date >= today; }).sort(function(a, b){ return (a.date + a.start).localeCompare(b.date + b.start); }).slice(0, 12);
+  pk.innerHTML = '<div class="ch-pk-h">Rappel de rendez-vous</div>' + (l.length ? l.map(function(a){ return '<button type="button" class="ch-pk-r" data-chrdv="' + escHtml(a.id) + '"><span class="ic">📅</span><span><b>' + escHtml(fmtDate(a.date)) + ' à ' + escHtml(a.start) + '</b><br><small>' + escHtml(a.type || "Rendez-vous") + '</small></span></button>'; }).join("") : '<div class="ch-pk-e">Aucun rendez-vous à venir pour cet athlète dans l\'agenda.</div>');
+  pk.hidden = false; chEl("chMenu").hidden = true;
+}
+function chPickExo(q){
+  var pk = chEl("chPick"), nq = normTxt(q || "");
+  var l = exCatalog().filter(function(x){ return !nq || normTxt(x.name).indexOf(nq) !== -1; }).sort(function(a, b){ return a.name.localeCompare(b.name); }).slice(0, 40);
+  if(!pk.querySelector("input")){ pk.innerHTML = '<div class="ch-pk-h">Envoyer un exercice</div><input type="search" id="chExoSearch" placeholder="Rechercher" class="ch-pk-s"><div id="chExoList"></div>'; chEl("chExoSearch").addEventListener("input", function(){ chPickExo(this.value); }); }
+  chEl("chExoList").innerHTML = l.map(function(x){ return '<button type="button" class="ch-pk-r" data-chexopick="' + escHtml(x.id) + '"><span class="th"' + (x.photo ? ' style="background-image:url(' + x.photo + ')"' : '') + '>' + (x.photo ? '' : '🏋️') + '</span><span><b>' + escHtml(x.name) + '</b><br><small>' + escHtml(x.group || exKindLabel(x.kind)) + '</small></span></button>'; }).join("") || '<div class="ch-pk-e">Aucun exercice.</div>';
+  pk.hidden = false; chEl("chMenu").hidden = true;
+}
+chEl("chBack").addEventListener("click", chClose);
+chEl("chInput").addEventListener("input", chSendState);
+chEl("chInput").addEventListener("keydown", function(e){ if(e.key === "Enter" && !e.shiftKey && !e.isComposing && !/(iPhone|iPad)/.test(navigator.userAgent)){ e.preventDefault(); var t = this.value.trim(); if(t) chSend("text", t); } });
+chEl("chSend").addEventListener("click", function(){ var t = chEl("chInput").value.trim(); if(t) chSend("text", t); });
+chEl("chPlus").addEventListener("click", function(){
+  var m = chEl("chMenu"); chEl("chPick").hidden = true;
+  if(!m.hidden){ m.hidden = true; return; }
+  m.innerHTML = (msgPeer ? "" : '<button type="button" data-chact="rdv"><span class="ic">📅</span>Rappel de rendez-vous</button>') + '<button type="button" data-chact="exo"><span class="ic">🏋️</span>Exercice de la banque</button>';
+  m.hidden = false;
+});
+chEl("chMenu").addEventListener("click", function(e){ var b = e.target.closest("[data-chact]"); if(!b) return; if(b.dataset.chact === "rdv") chPickRdv(); else { chEl("chPick").innerHTML = ""; chPickExo(""); } });
+chEl("chPick").addEventListener("click", function(e){
+  var r = e.target.closest("[data-chrdv]"), x = e.target.closest("[data-chexopick]"), note = chEl("chInput").value.trim();
+  if(r){ var a = agList().find(function(z){ return z.id === r.dataset.chrdv; }); if(a) chSend("rdv", note || "Rappel de ton rendez-vous", { date: a.date, start: a.start, dur: a.dur, type: a.type || "" }); }
+  if(x){ var it = exCatalog().find(function(z){ return z.id === x.dataset.chexopick; }); if(it) chSend("exo", note, { kind: it.kind, name: it.name, group: it.group || "", photo: it.photo || "", desc: it.desc || "", tips: it.tips || "", errs: it.errs || "" }); }
+});
+chEl("chThread").addEventListener("click", function(e){
+  var c = e.target.closest("[data-chexo]"); if(!c) return;
+  var m = CH.msgs.find(function(z){ return String(z.id) === c.dataset.chexo; }); if(!m || !m.payload) return;
+  var p = m.payload; exfOpen(null, "", null, { id: "m" + m.id, kind: ["exercise", "stretching", "isometric"].indexOf(p.kind) !== -1 ? p.kind : "exercise", name: String(p.name || "").slice(0, 80), group: String(p.group || "").slice(0, 60), photo: exGoodPhoto(p.photo) ? p.photo : undefined, desc: p.desc || undefined, tips: p.tips || undefined, errs: p.errs || undefined });
+});
+/* ---------- non lus ---------- */
+function navMsgBadge(){
+  var b = document.getElementById("navMsgBtn"); if(!b) return;
+  var bd = b.querySelector(".msg-badge"); if(bd) bd.remove();
+  var n = msgAllUnread + pmAllUnread;
+  if(n > 0){ var s = document.createElement("span"); s.className = "msg-badge nav"; s.textContent = n > 99 ? "99+" : n; b.appendChild(s); }
+  var mb = document.getElementById("morePmBtn"); if(mb){ var d2 = mb.querySelector(".msg-badge"); if(d2) d2.remove(); if(n > 0){ var s2 = document.createElement("span"); s2.className = "msg-badge"; s2.textContent = n > 99 ? "99+" : n; mb.appendChild(s2); } }
 }
 async function msgUnread(){
   if(!msgOk()) return;
   try{
     var r = await syncFetch(syncCfg(), "/api/msg/unread", "GET");
     if(r.status !== 200 || !r.json) return;
-    var u = r.json.unread || {}; msgAllUnread = Object.keys(u).reduce(function(a, k){ return a + u[k]; }, 0); navMsgBadge(); var pid = msgPid(), n = msgIsAth() ? Object.keys(u).reduce(function(a, k){ return a + u[k]; }, 0) : (pid ? (u[pid] || 0) : 0);
+    var u = r.json.unread || {}; msgAllUnread = Object.keys(u).reduce(function(a, k){ return a + u[k]; }, 0); navMsgBadge();
+    var pid = msgPid(), n = msgIsAth() ? msgAllUnread : (pid ? (u[pid] || 0) : 0);
     var b = document.getElementById(msgIsAth() ? "msgFab" : "msgBtn"); if(!b) return;
     var bd = b.querySelector(".msg-badge"); if(bd) bd.remove();
-    if(n > 0 && !msgS.open){ var s = document.createElement("span"); s.className = "msg-badge"; s.textContent = n > 99 ? "99+" : n; b.appendChild(s); }
+    if(n > 0 && !CH.open){ var s = document.createElement("span"); s.className = "msg-badge"; s.textContent = n > 99 ? "99+" : n; b.appendChild(s); }
   }catch(e){}
 }
-async function msgOpen(){
-  if(!msgOk()){ alert("Connecte-toi d'abord au serveur (Mode et réglages)."); return; }
-  if(!msgIsAth() && !msgPeer && !msgPid()) return;
-  msgS = { msgs: [], last: 0, readOther: "", seen: msgS.seen || {}, timer: null, open: true, readSent: "", rendered: false };
-  var p = msgIsAth() ? null : (state.patients.find(function(x){ return x.id === msgPid(); }) || null);
-  document.getElementById("msgTitle").textContent = msgPeer ? "Confrère · " + msgPeer.email : (msgIsAth() ? "Messages" : "Messages · " + (p ? p.name : ""));
-  document.getElementById("msgRdvBtn").hidden = !!msgPeer;
-  document.getElementById("msgActions").hidden = msgIsAth(); document.getElementById("msgPick").hidden = true; document.getElementById("msgStatus").textContent = "";
-  document.getElementById("msgSheet").hidden = false; msgRender();
-  await msgPoll(true);
-  msgS.readSent = new Date().toISOString(); msgReadSend().catch(function(){}); msgUnread(); pmUnread();
-  msgS.timer = setInterval(function(){ if(!document.hidden) msgPoll(false); }, 6000);
+async function pmUnread(){
+  if(!msgOk() || msgIsAth()) return;
+  try{ var r = await syncFetch(syncCfg(), "/api/pm/unread", "GET"); if(r.status !== 200 || !r.json) return; pmAllUnread = r.json.total || 0; navMsgBadge(); }catch(e){}
 }
-function msgClose(){ msgS.open = false; clearInterval(msgS.timer); document.getElementById("msgSheet").hidden = true; var wasPeer = !!msgPeer; msgPeer = null; var wasOv = !!msgPidOverride; msgPidOverride = ""; msgUnread(); pmUnread(); if(wasPeer && !(appMode === "messages")) pmOpenList(); if(appMode === "messages") renderMsgTab(); }
-async function msgSend(kind, text, payload){
-  var st = document.getElementById("msgStatus"); st.textContent = "";
-  if(msgS.busy) return; msgS.busy = true;
+/* ---------- liste des conversations (onglet Messages) ---------- */
+function mlPreview(t){
+  if(!t) return "";
+  var pre = t.from === "k" || t.from === "me" ? "Toi : " : "";
+  var tx = t.kind === "rdv" ? "📅 Rappel de rendez-vous" : t.kind === "exo" ? "🏋️ Exercice" : t.text || "";
+  return pre + tx;
+}
+function mlWhen(iso){ if(!iso) return ""; var d = new Date(iso), t = isoLocalDay(new Date()); if(isoLocalDay(d) === t) return msgTime(iso); var y = isoLocalDay(new Date(Date.now() - 864e5)); return isoLocalDay(d) === y ? "Hier" : fmtDate(isoLocalDay(d)).slice(0, 5); }
+function mlRow(attr, id, name, prev, when, unread){
+  return '<button type="button" class="ml-row' + (unread ? " unread" : "") + '" ' + attr + '="' + escHtml(String(id)) + '"><span class="ml-dot"></span><span class="ml-av" style="background:' + avColor(name) + '">' + escHtml(initialsOf(name)) + '</span><span class="ml-mid"><span class="ml-top"><b>' + escHtml(name) + '</b><i>' + escHtml(when || "") + '</i></span><span class="ml-pv">' + escHtml(prev || "Aucun message") + '</span></span>' + (unread ? '<span class="msg-badge">' + unread + '</span>' : '') + '</button>';
+}
+async function renderMsgTab(){
+  var a = chEl("mlAth"), p = chEl("mlPm"), m = chEl("mlMsg"), nm = chEl("mlName");
+  m.textContent = "";
+  var mine = msgMyName();
+  nm.innerHTML = mine ? "" : '<div class="ml-card"><b>Comment veux-tu apparaître ?</b><span>Ton prénom est ce que voient tes athlètes et tes confrères.</span><div><input id="mlNameIn" placeholder="Ex. Baptiste" maxlength="40"><button type="button" id="mlNameOk">OK</button></div></div>';
+  if(!msgOk()){ a.innerHTML = ""; p.innerHTML = ""; m.textContent = "Connecte-toi d'abord au serveur (Mode et réglages) pour utiliser la messagerie."; return; }
+  var c = syncCfg(), ids = null;
+  try{ var r1 = await syncFetch(c, "/api/msg/threads", "GET"); if(r1.status === 200 && r1.json) mlThreads = r1.json.threads || {}; else if(r1.status === 404) m.textContent = "Le serveur n'est pas encore à jour (nouveau server.js à déployer)."; }catch(e){ m.textContent = "Serveur injoignable."; }
+  try{ var r2 = await syncFetch(c, "/api/athlete/list", "GET"); if(r2.status === 200 && r2.json){ ids = {}; r2.json.athletes.forEach(function(x){ if(x.patientId) ids[x.patientId] = 1; }); } }catch(e){}
+  var pats = state.patients.filter(function(x){ return !ids || ids[x.id] || mlThreads[x.id]; }).sort(function(x, y){ var tx = mlThreads[x.id], ty = mlThreads[y.id]; return ((ty && ty.unread) || 0) - ((tx && tx.unread) || 0) || String((ty && ty.at) || "").localeCompare(String((tx && tx.at) || "")) || String(x.name).localeCompare(y.name); });
+  a.innerHTML = pats.length ? pats.map(function(x){ var t = mlThreads[x.id]; return mlRow("data-mtpat", x.id, x.name, mlPreview(t), t && mlWhen(t.at), t && t.unread); }).join("") : '<div class="ml-empty">Aucun athlète n\'a encore d\'accès. Donne-lui un accès depuis sa fiche (« 👤 Accès athlète »).</div>';
   try{
-    var r = await syncFetch(syncCfg(), msgPeer ? "/api/pm" : "/api/msg", "POST", msgPeer ? { with: msgPeer.id, kind: kind || "text", text: text || "", payload: payload || null, name: msgName() } : { patient: msgPid(), kind: kind || "text", text: text || "", payload: payload || null, name: msgName() });
-    if(r.status === 200){ document.getElementById("msgInput").value = ""; document.getElementById("msgPick").hidden = true; await msgPoll(false); }
-    else st.textContent = (r.json && r.json.message) || "Envoi impossible.";
-  }catch(e){ st.textContent = "Pas de connexion : message non envoyé."; }
-  msgS.busy = false;
+    var r3 = await syncFetch(c, "/api/pm/list", "GET");
+    if(r3.status === 200 && r3.json){ pmContacts = r3.json.contacts; p.innerHTML = pmContacts.length ? pmContacts.slice().sort(function(x, y){ return (y.unread || 0) - (x.unread || 0) || String(y.last || "").localeCompare(String(x.last || "")); }).map(function(x){ return mlRow("data-mtpm", x.id, niceName(x.email, x.name), mlPreview({ text: x.lastText, kind: x.lastKind, from: x.lastFrom }), mlWhen(x.last), x.unread); }).join("") : '<div class="ml-empty">Aucun autre praticien sur ce serveur pour l\'instant.</div>'; }
+    else p.innerHTML = '<div class="ml-empty">' + (r3.status === 404 ? "Le serveur n'est pas encore à jour (nouveau server.js à déployer)." : "Indisponible.") + '</div>';
+  }catch(e){ p.innerHTML = ""; }
+  msgAllUnread = Object.keys(mlThreads).reduce(function(t, k){ return t + (mlThreads[k].unread || 0); }, 0); pmAllUnread = (pmContacts || []).reduce(function(t, x){ return t + (x.unread || 0); }, 0); navMsgBadge();
 }
-function msgPickRdv(){
-  var pk = document.getElementById("msgPick"), today = isoLocalDay(new Date()), pid = msgPid();
-  var l = agList().filter(function(a){ return a.patientId === pid && a.status !== "annule" && a.date >= today; }).sort(function(a, b){ return (a.date + a.start).localeCompare(b.date + b.start); }).slice(0, 12);
-  pk.innerHTML = l.length ? l.map(function(a){ return '<button type="button" data-msgrdv="' + escHtml(a.id) + '"><span style="font-size:22px;">📅</span><span><b>' + escHtml(fmtDate(a.date)) + ' à ' + escHtml(a.start) + '</b><br>' + escHtml(a.type || "Rendez-vous") + '</span></button>'; }).join("") : '<div class="tc-sub">Aucun rendez-vous à venir pour cet athlète dans l\'agenda.</div>';
-  pk.hidden = false;
-}
-function msgPickExo(q){
-  var pk = document.getElementById("msgPick"), nq = normTxt(q || "");
-  var l = exCatalog().filter(function(x){ return !nq || normTxt(x.name).indexOf(nq) !== -1; }).sort(function(a, b){ return a.name.localeCompare(b.name); }).slice(0, 40);
-  if(!pk.querySelector("input")){ pk.innerHTML = '<input type="search" id="msgExoSearch" placeholder="Chercher un exercice…" style="border:1px solid #dfe3ea; border-radius:12px; padding:10px 12px; font:inherit;"><div id="msgExoList" style="display:flex; flex-direction:column; gap:6px;"></div>'; document.getElementById("msgExoSearch").addEventListener("input", function(){ msgPickExo(this.value); }); }
-  document.getElementById("msgExoList").innerHTML = l.map(function(x){ return '<button type="button" data-msgexopick="' + escHtml(x.id) + '"><span class="msg-card" style="margin:0; padding:0; border:0; background:none;"><span class="th"' + (x.photo ? ' style="background-image:url(' + x.photo + ')"' : '') + '>' + (x.photo ? '' : '🏋️') + '</span></span><span><b>' + escHtml(x.name) + '</b><br><span class="tc-sub">' + escHtml(x.group || exKindLabel(x.kind)) + '</span></span></button>'; }).join("") || '<div class="tc-sub">Aucun exercice.</div>';
-  pk.hidden = false;
-}
-document.getElementById("msgCloseBtn").addEventListener("click", msgClose);
-document.getElementById("msgSheet").addEventListener("click", function(e){ if(e.target === this) msgClose(); });
-document.getElementById("msgSendBtn").addEventListener("click", function(){ var t = document.getElementById("msgInput").value.trim(); if(t) msgSend("text", t); });
-document.getElementById("msgInput").addEventListener("keydown", function(e){ if(e.key === "Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); var t = this.value.trim(); if(t) msgSend("text", t); } });
-document.getElementById("msgRdvBtn").addEventListener("click", function(){ var pk = document.getElementById("msgPick"); if(!pk.hidden && pk.querySelector("[data-msgrdv], .tc-sub") && !pk.querySelector("input")){ pk.hidden = true; return; } msgPickRdv(); });
-document.getElementById("msgExoBtn").addEventListener("click", function(){ var pk = document.getElementById("msgPick"); if(!pk.hidden && pk.querySelector("input")){ pk.hidden = true; return; } pk.innerHTML = ""; msgPickExo(""); });
-document.getElementById("msgPick").addEventListener("click", function(e){
-  var r = e.target.closest("[data-msgrdv]"), x = e.target.closest("[data-msgexopick]"), note = document.getElementById("msgInput").value.trim();
-  if(r){ var a = agList().find(function(z){ return z.id === r.dataset.msgrdv; }); if(a) msgSend("rdv", note || "Rappel de ton rendez-vous", { date: a.date, start: a.start, dur: a.dur, type: a.type || "" }); }
-  if(x){ var it = exCatalog().find(function(z){ return z.id === x.dataset.msgexopick; }); if(it) msgSend("exo", note, { kind: it.kind, name: it.name, group: it.group || "", photo: it.photo || "", desc: it.desc || "", tips: it.tips || "", errs: it.errs || "" }); }
+chEl("msgTabView").addEventListener("click", function(e){
+  var ok = e.target.closest("#mlNameOk");
+  if(ok){ var v = chEl("mlNameIn").value.trim(); if(v){ msgSaveName(v); renderMsgTab(); } return; }
+  var a = e.target.closest("[data-mtpat]"), p = e.target.closest("[data-mtpm]");
+  if(a){ msgPidOverride = a.dataset.mtpat; msgPeer = null; msgOpen(); return; }
+  if(p){ var c = pmContacts.find(function(x){ return String(x.id) === p.dataset.mtpm; }); if(c){ msgPidOverride = ""; msgPeer = { id: c.id, email: c.email, name: c.name || "" }; msgOpen(); } }
 });
-document.getElementById("msgThread").addEventListener("click", function(e){
-  var c = e.target.closest("[data-msgexo]"); if(!c) return;
-  var m = msgS.msgs.find(function(z){ return String(z.id) === c.dataset.msgexo; }); if(!m || !m.payload) return;
-  var p = m.payload; exfOpen(null, "", null, { id: "m" + m.id, kind: ["exercise", "stretching", "isometric"].indexOf(p.kind) !== -1 ? p.kind : "exercise", name: String(p.name || "").slice(0, 80), group: String(p.group || "").slice(0, 60), photo: exGoodPhoto(p.photo) ? p.photo : undefined, desc: p.desc || undefined, tips: p.tips || undefined, errs: p.errs || undefined });
-});
-/* « Vu par » : le praticien marque une journée ; l'athlète la voit */
+function pmOpenList(){ var b = document.getElementById("navMsgBtn"); if(b) b.click(); }
+setInterval(function(){ if(!document.hidden && appMode === "messages" && !CH.open) renderMsgTab(); }, 20000);
+setInterval(function(){ if(!document.hidden && !CH.open){ msgUnread(); pmUnread(); } }, 30000);
+setTimeout(function(){ msgUnread(); pmUnread(); msgSyncName(); }, 3500);
+/* ---------- « Vu par » ---------- */
 async function msgSeenRefresh(){
   if(!msgOk()) return;
-  try{ var r = await syncFetch(syncCfg(), "/api/msg?" + msgQ("since=2147483647"), "GET"); if(r.status === 200 && r.json){ msgS.seen = {}; r.json.seen.forEach(function(x){ msgS.seen[x.day] = x; }); } }catch(e){}
+  try{ var r = await syncFetch(syncCfg(), "/api/msg?" + msgQ("since=2147483647"), "GET"); if(r.status === 200 && r.json){ msgSeen = {}; (r.json.seen || []).forEach(function(x){ msgSeen[x.day] = x; }); } }catch(e){}
   msgSeenShow();
 }
 function msgSeenShow(){
-  var d = (typeof dayModalDate !== "undefined") ? dayModalDate : null, s = d ? msgS.seen[d] : null;
+  var d = (typeof dayModalDate !== "undefined") ? dayModalDate : null, s = d ? msgSeen[d] : null;
   if(msgIsAth()){ var l = document.getElementById("daySeenLine"); if(l){ l.hidden = !s; l.textContent = s ? "👁 Vu par " + (s.name || "ton praticien") + " · " + msgTime(s.at) : ""; } return; }
   var b = document.getElementById("daySeenBtn"); if(!b) return;
   b.textContent = s ? "✓ Vu par " + (s.name || "moi") + " à " + msgTime(s.at) + " (retirer)" : "👁 Marquer comme vu";
@@ -12214,73 +12403,11 @@ document.getElementById("daySeenBtn") && document.getElementById("daySeenBtn").a
   if(!msgOk()){ alert("Connecte-toi d'abord au serveur."); return; }
   var nm = on ? "" : msgName(), r = await syncFetch(syncCfg(), "/api/msg/seen", "POST", { patient: msgPid(), day: d, name: nm, off: on }).catch(function(){ return null; });
   if(!r || r.status !== 200){ alert((r && r.json && r.json.message) || "Impossible pour l'instant."); return; }
-  if(on) delete msgS.seen[d]; else msgS.seen[d] = { day: d, at: new Date().toISOString(), name: nm };
+  if(on) delete msgSeen[d]; else msgSeen[d] = { day: d, at: new Date().toISOString(), name: nm };
   msgSeenShow();
 });
-(function(){ var b = document.getElementById(msgIsAth() ? "msgFab" : "msgBtn"); if(b) b.addEventListener("click", msgOpen); })();
-setInterval(function(){ if(!document.hidden && !msgS.open) msgUnread(); }, 30000);
-setTimeout(msgUnread, 4000);
-/* ===== Messages entre confrères ===== */
-async function pmOpenList(){
-  var lst = document.getElementById("pmList"), m = document.getElementById("pmMsg"); m.textContent = ""; lst.innerHTML = "";
-  document.getElementById("pmSheet").hidden = false;
-  if(!msgOk()){ m.textContent = "Connecte-toi d'abord au serveur (Mode et réglages)."; return; }
-  try{
-    var r = await syncFetch(syncCfg(), "/api/pm/list", "GET");
-    if(r.status === 404){ m.textContent = "Le serveur n'est pas encore à jour (nouveau server.js à déployer)."; return; }
-    if(r.status !== 200 || !r.json){ m.textContent = (r.json && r.json.message) || "Impossible de charger."; return; }
-    pmContacts = r.json.contacts;
-    lst.innerHTML = pmContacts.length ? pmContacts.map(function(c){ return '<button type="button" class="pm-row" data-pmwith="' + c.id + '" style="width:100%; text-align:left;"><div class="t">' + escHtml(c.email) + (c.unread ? '<span class="msg-badge">' + c.unread + '</span>' : '') + (c.last ? '<div class="s">Dernier message : ' + escHtml(msgDayLabel(c.last)) + '</div>' : '') + '</div></button>'; }).join("") : '<div class="tc-sub">Aucun autre praticien sur ce serveur pour l\'instant.</div>';
-  }catch(e){ m.textContent = "Serveur injoignable."; }
-}
-var pmContacts = [];
-document.getElementById("pmCloseBtn").addEventListener("click", function(){ document.getElementById("pmSheet").hidden = true; pmUnread(); });
-document.getElementById("pmSheet").addEventListener("click", function(e){
-  if(e.target === this){ this.hidden = true; return; }
-  var b = e.target.closest("[data-pmwith]"); if(!b) return;
-  var c = pmContacts.find(function(x){ return String(x.id) === b.dataset.pmwith; }); if(!c) return;
-  document.getElementById("pmSheet").hidden = true; msgPeer = { id: c.id, email: c.email }; msgOpen();
-});
-async function pmUnread(){
-  if(!msgOk() || msgIsAth()) return;
-  try{
-    var r = await syncFetch(syncCfg(), "/api/pm/unread", "GET"); if(r.status !== 200 || !r.json) return;
-    var n = r.json.total || 0; pmAllUnread = n; navMsgBadge();
-    ["railMoreBtn", "morePmBtn"].forEach(function(id){ var b = document.getElementById(id); if(!b) return; var bd = b.querySelector(".msg-badge"); if(bd) bd.remove(); if(n > 0){ var s = document.createElement("span"); s.className = "msg-badge"; s.textContent = n > 99 ? "99+" : n; b.appendChild(s); } });
-  }catch(e){}
-}
-setInterval(function(){ if(!document.hidden) pmUnread(); }, 30000);
-setTimeout(pmUnread, 5000);
-/* ===== Onglet Messages (toutes les conversations) ===== */
-var msgAllUnread = 0, pmAllUnread = 0;
-function navMsgBadge(){
-  var b = document.getElementById("navMsgBtn"); if(!b) return;
-  var bd = b.querySelector(".msg-badge"); if(bd) bd.remove();
-  var n = msgAllUnread + pmAllUnread;
-  if(n > 0){ var s = document.createElement("span"); s.className = "msg-badge"; s.style.cssText = "position:absolute; top:2px; right:6px; margin:0;"; s.textContent = n > 99 ? "99+" : n; b.style.position = "relative"; b.appendChild(s); }
-}
-async function renderMsgTab(){
-  var a = document.getElementById("msgTabAth"), p = document.getElementById("msgTabPm"), m = document.getElementById("msgTabMsg");
-  m.textContent = "";
-  if(!msgOk()){ a.innerHTML = ""; p.innerHTML = ""; m.textContent = "Connecte-toi d'abord au serveur (Mode et réglages) pour utiliser la messagerie."; return; }
-  var c = syncCfg(), un = {}, ids = null;
-  try{ var r1 = await syncFetch(c, "/api/msg/unread", "GET"); if(r1.status === 200 && r1.json) un = r1.json.unread || {}; }catch(e){ m.textContent = "Serveur injoignable."; }
-  try{ var r2 = await syncFetch(c, "/api/athlete/list", "GET"); if(r2.status === 200 && r2.json){ ids = {}; r2.json.athletes.forEach(function(x){ if(x.patientId) ids[x.patientId] = 1; }); } }catch(e){}
-  var pats = state.patients.filter(function(x){ return !ids || ids[x.id]; }).sort(function(x, y){ return (un[y.id] || 0) - (un[x.id] || 0) || String(x.name).localeCompare(y.name); });
-  a.innerHTML = pats.length ? pats.map(function(x){ return '<button type="button" class="pm-row" data-mtpat="' + escHtml(x.id) + '" style="width:100%; text-align:left;"><div class="t">' + escHtml(x.name) + (un[x.id] ? '<span class="msg-badge">' + un[x.id] + '</span>' : '') + '</div></button>'; }).join("") : '<div class="tc-sub">Aucun athlète n\'a encore d\'accès. Donne-lui un accès depuis sa fiche (« 👤 Accès athlète »).</div>';
-  try{
-    var r3 = await syncFetch(c, "/api/pm/list", "GET");
-    if(r3.status === 200 && r3.json){ pmContacts = r3.json.contacts; p.innerHTML = pmContacts.length ? pmContacts.map(function(x){ return '<button type="button" class="pm-row" data-mtpm="' + x.id + '" style="width:100%; text-align:left;"><div class="t">' + escHtml(x.email) + (x.unread ? '<span class="msg-badge">' + x.unread + '</span>' : '') + '</div></button>'; }).join("") : '<div class="tc-sub">Aucun autre praticien sur ce serveur pour l\'instant.</div>'; }
-    else p.innerHTML = '<div class="tc-sub">' + (r3.status === 404 ? "Le serveur n'est pas encore à jour (nouveau server.js à déployer)." : "Indisponible.") + '</div>';
-  }catch(e){ p.innerHTML = ""; }
-  msgAllUnread = Object.keys(un).reduce(function(t, k){ return t + un[k]; }, 0); pmAllUnread = (pmContacts || []).reduce(function(t, x){ return t + (x.unread || 0); }, 0); navMsgBadge();
-}
-document.getElementById("msgTabView").addEventListener("click", function(e){
-  var a = e.target.closest("[data-mtpat]"), p = e.target.closest("[data-mtpm]");
-  if(a){ msgPidOverride = a.dataset.mtpat; msgPeer = null; msgOpen(); return; }
-  if(p){ var c = pmContacts.find(function(x){ return String(x.id) === p.dataset.mtpm; }); if(c){ msgPidOverride = ""; msgPeer = { id: c.id, email: c.email }; msgOpen(); } }
-});
-setInterval(function(){ if(!document.hidden && appMode === "messages" && !msgS.open) renderMsgTab(); }, 20000);
+(function(){ var b = document.getElementById(msgIsAth() ? "msgFab" : "msgBtn"); if(b) b.addEventListener("click", function(){ msgPeer = null; msgPidOverride = ""; msgOpen(); }); })();
+
 function exfPhotoShow(){
   var box = document.getElementById("exfPhotoBox");
   box.style.backgroundImage = exf.photo ? 'url("' + exf.photo + '")' : "";
