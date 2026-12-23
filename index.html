@@ -1999,6 +1999,7 @@
     <div class="modal-header"><h2>Accès athlète</h2><button class="btn-ghost" id="athCloseBtn">Fermer</button></div>
     <p class="tc-sub" id="athIntro">L'athlète saisit ses séances et ses tests depuis son téléphone. Tout arrive dans cette fiche, marqué « saisi par l'athlète ». Il ne voit que sa propre fiche.</p>
     <div id="athMsg" class="tc-sub" style="color:#b3261e;"></div>
+    <button type="button" class="btn-ghost" id="athRecheckBtn" style="margin-top:8px;">Vérifier la réception des saisies</button>
     <div id="athList"></div>
     <div id="athNew">
       <div class="set-sec" style="margin-top:12px;">Inviter l'athlète</div>
@@ -3437,7 +3438,7 @@ function renderPeriodOverviewCard(patient){
 }
 
 /* ----- accès athlète : fenêtre de gestion ----- */
-function athSetMsg(t){ document.getElementById("athMsg").textContent = t || ""; }
+function athSetMsg(t){ var m = document.getElementById("athMsg"); m.style.color = "#b3261e"; m.textContent = t || ""; }
 async function athRefresh(){
   var c = syncCfg(), box = document.getElementById("athList"), patient = getSelectedPatient();
   box.innerHTML = ""; athSetMsg("");
@@ -3457,6 +3458,19 @@ async function athRefresh(){
     if(!mine.length && !pend.length) box.innerHTML = '<div class="tc-sub" style="padding:10px 0;">Aucun accès pour ce patient pour l\'instant.</div>';
   }catch(e){ athSetMsg(e && e.network ? "Serveur injoignable." : "Erreur : " + (e && e.message || e)); }
 }
+document.getElementById("athRecheckBtn").addEventListener("click", async function(){
+  var c = syncCfg(), patient = getSelectedPatient();
+  if(!c.token || !patient){ athSetMsg("Connecte-toi d'abord au serveur."); return; }
+  athSetMsg("Vérification…");
+  try{
+    var r = await syncFetch(c, "/api/athlete/recheck", "POST", { patientId: patient.id });
+    if(r.status === 404){ athSetMsg("Mets d'abord ton serveur à jour pour utiliser cette vérification."); return; }
+    if(r.status !== 200){ athSetMsg((r.json && r.json.message) || "Erreur du serveur."); return; }
+    try{ await syncNow(true); }catch(e){}
+    athSetMsg(r.json.restored ? r.json.restored + " saisie(s) retrouvée(s) et récupérée(s) ✓" : "Tout est bien reçu ✓ (" + r.json.checked + " saisie(s) vérifiée(s))");
+    document.getElementById("athMsg").style.color = "#157a4f";
+  }catch(e){ athSetMsg(e && e.network ? "Serveur injoignable." : "Erreur : " + (e && e.message || e)); }
+});
 document.getElementById("athBtn").addEventListener("click", function(){ document.getElementById("athLinkBox").hidden = true; document.getElementById("athEmail").value = ""; document.getElementById("athOverlay").hidden = false; athRefresh(); });
 document.getElementById("athCloseBtn").addEventListener("click", function(){ document.getElementById("athOverlay").hidden = true; });
 document.getElementById("athInviteBtn").addEventListener("click", async function(){

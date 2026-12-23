@@ -236,6 +236,12 @@
   .wk-cell{ border:1px solid var(--border); border-radius:10px; padding:7px 6px; min-height:70px; cursor:pointer; background:var(--surface-2); }
   .wk-cell:hover{ border-color:var(--blue-text); }
   .wk-cell.today{ border-color:var(--blue-text); box-shadow:0 0 0 1px var(--blue); }
+  .cal-cell.miss, .wk-cell.miss{ border-color:#e5484d !important; box-shadow:0 0 0 1.5px #e5484d !important; background:#fff5f5; }
+  .miss-tag{ font-size:9.5px; font-weight:700; color:#d12f35; line-height:1.15; }
+  .feel-row.miss, .day-foot.miss{ border-color:#e5484d !important; box-shadow:0 0 0 1.5px #e5484d; background:#fff5f5; }
+  .day-foot.miss .hint{ color:#d12f35; font-weight:600; }
+  .miss-note{ display:none; margin:0 0 10px; padding:9px 12px; border-radius:12px; border:1.5px solid #e5484d; background:#fff5f5; color:#b4232a; font-size:13px; font-weight:600; }
+  .miss-note.on{ display:block; }
   .wk-day{ font-size:10px; font-weight:700; color:var(--muted); text-transform:uppercase; }
   .wk-plan{ font-size:10.5px; font-weight:700; margin-top:4px; line-height:1.2; }
   .wk-status{ font-size:9.5px; color:var(--muted); margin-top:3px; }
@@ -1538,6 +1544,7 @@ html.ath-lock, html.ath-lock body{ overflow:hidden !important; overscroll-behavi
       </div>
     </div>
     <div class="day-body">
+      <div class="miss-note" id="dayMissNote"></div>
       <button type="button" class="feel-row" id="openFeelBtn">
         <span><span class="lbl">Ressenti du jour</span><span class="val" id="feelSummary">À renseigner</span></span>
         <span style="color:var(--muted);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
@@ -5863,6 +5870,21 @@ function microSessionText(patient, m, mc){
   return " · Séances : " + done + " faite(s)" + (planned ? " / " + planned + " prévue(s)" : "");
 }
 
+/* Jour incomplet : ressenti manquant et/ou séance non clôturée (14 derniers jours, aujourd'hui compris) */
+function dayIssues(patient, key){
+  var today = todayISO();
+  if(key > today || key < addDaysToDate(today, -13)) return { well:false, close:false };
+  var m = (patient.program.dayMeta || {})[key] || {};
+  var entries = (patient.program.entries || {})[key] || [];
+  var work = entries.length > 0;
+  var well = (key === today || work) && (m.wellness === undefined || m.readiness === undefined || m.pain === undefined);
+  var close = work && !(m.sessionRpe > 0 && m.sessionDuree > 0);
+  return { well: well, close: close };
+}
+function missTagHtml(is){
+  var t = []; if(is.well) t.push("bien-être"); if(is.close) t.push("clôture");
+  return t.length ? '<div class="miss-tag">⚠ ' + t.join(" · ") + '</div>' : '';
+}
 function renderWeekStrip(patient, targetId){
   var el = document.getElementById(targetId || "weekStrip");
   var plan = getPlan(patient), todayKey = todayISO(), wk = currentWeekRange();
@@ -5887,8 +5909,9 @@ function renderWeekStrip(patient, targetId){
     else if(pl && d < todayKey) status = "non fait";
     else if(pl || isFutureEntry) status = "prévu";
     else status = "repos";
-    return '<div class="wk-cell' + (d === todayKey ? ' today' : '') + '" data-wkdate="' + d + '"><div class="wk-day">' + DAY_LABELS[i] + ' ' + d.slice(8) + '</div>' +
-      '<div class="wk-plan" style="color:' + color + ';">' + (label || "—") + '</div>' + (subLabel ? '<div class="wk-status">' + subLabel + '</div>' : '') + '<div class="wk-status">' + status + '</div></div>';
+    var iss = dayIssues(patient, d);
+    return '<div class="wk-cell' + (d === todayKey ? ' today' : '') + ((iss.well || iss.close) ? ' miss' : '') + '" data-wkdate="' + d + '"><div class="wk-day">' + DAY_LABELS[i] + ' ' + d.slice(8) + '</div>' +
+      '<div class="wk-plan" style="color:' + color + ';">' + (label || "—") + '</div>' + (subLabel ? '<div class="wk-status">' + subLabel + '</div>' : '') + '<div class="wk-status">' + status + '</div>' + missTagHtml(iss) + '</div>';
   }).join("");
   el.innerHTML = '<div class="week-strip"><div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;"><b style="font-size:13px;">Cette semaine' +
     (ctx ? ' — ' + QUALITY_LABELS[ctx.meso.dominante] + ' · S' + ctx.micro.numero + (ctx.micro.type ? ' (' + MICRO_TYPE_LABELS[ctx.micro.type] + ')' : '') : '') +
@@ -5933,7 +5956,8 @@ function renderCalendarGrid(patient){
   for(var day=1; day<=daysInMonth; day++){
     var key = dateKey(calYear, calMonth, day);
     var cell = document.createElement("div");
-    cell.className = "cal-cell" + (key === todayKey ? " today" : "");
+    var iss = dayIssues(patient, key);
+    cell.className = "cal-cell" + (key === todayKey ? " today" : "") + ((iss.well || iss.close) ? " miss" : "");
     var entries = (patient.program.entries[key] || []);
     var sl = sessionLoad(patient, key);
     var totalLoad = sl.value;
@@ -5950,7 +5974,7 @@ function renderCalendarGrid(patient){
     var rdvHtml = rdvs.length ? '<div class="cal-rdv' + (rdvs.every(function(a){ return a.status === "absent"; }) ? " abs" : "") + '" title="' + escHtml(rdvs.map(function(a){ return "Rendez-vous " + a.start + " – " + minToHhmm(hhmmToMin(a.start) + a.dur) + " · " + a.type; }).join(" ; ")) + '">RDV ' + rdvs.map(function(a){ return a.start; }).join(", ") + '</div>' : '';
     cell.innerHTML = '<div class="cal-daynum">' + day + '</div><div class="cal-dots">' + dotsHtml + '</div>' + rdvHtml + planHtml +
       (totalLoad > 0 ? '<div class="cal-load" title="Tonnage : ' + Math.round(dayTon) + ' kg">' + Math.round(totalLoad) + ' UA</div>'
-        : (sl.source === "missing" && key <= todayKey ? '<div class="cal-load" style="color:var(--orange);">à clôturer</div>' : ''));
+        : '') + missTagHtml(iss);
     cell.addEventListener("click", function(){ openDayModal(this.dataset.key); });
     cell.dataset.key = key;
     grid.appendChild(cell);
@@ -7631,6 +7655,17 @@ function updateFeelSummary(){
   if(m.readiness !== undefined) parts.push("Prêt " + m.readiness);
   if(m.pain !== undefined) parts.push("Douleur " + m.pain);
   document.getElementById("feelSummary").textContent = parts.length ? parts.join(" · ") : "À renseigner";
+  markDayMiss();
+}
+function markDayMiss(){
+  var p = getSelectedPatient(); if(!p || !dayModalDate) return;
+  var is = dayIssues(p, dayModalDate), fr = document.getElementById("openFeelBtn"), ft = document.querySelector("#dayOverlay .day-foot"), nt = document.getElementById("dayMissNote");
+  if(fr) fr.classList.toggle("miss", is.well);
+  if(ft) ft.classList.toggle("miss", is.close);
+  if(nt){
+    var t = []; if(is.well) t.push("renseigne ton ressenti du jour (bien-être, douleur, prêt à t'entraîner)"); if(is.close) t.push("clôture ta séance (RPE et durée)");
+    nt.textContent = t.length ? "Il manque : " + t.join(" et ") + "." : ""; nt.classList.toggle("on", t.length > 0);
+  }
 }
 function isDayClosed(m){ return m.sessionRpe > 0 && m.sessionDuree > 0; }
 function updateCloseFooter(){
@@ -7638,6 +7673,7 @@ function updateCloseFooter(){
   document.getElementById("closeHint").textContent = closed
     ? "Séance clôturée · RPE " + m.sessionRpe + " · " + m.sessionDuree + " min" + (isAutonomous() ? "" : " · " + fmtNum(m.sessionRpe * m.sessionDuree) + " UA")
     : "Pour finir : RPE de séance et durée";
+  markDayMiss();
   var btn = document.getElementById("openCloseBtn");
   btn.textContent = closed ? "Modifier la clôture" : "Clôturer la séance";
   btn.className = (closed ? "btn-ghost" : "btn-primary") + " btn-lg";
@@ -13428,10 +13464,11 @@ async function renewToken(c){
     if(r.status === 200 && r.json && r.json.token){ c.token = r.json.token; c.tokAt = new Date().toISOString(); }
   }catch(e){ /* ancien serveur ou réseau : on réessaiera à la prochaine synchronisation */ }
 }
-var running = false, lastUi = "";
+var running = false, lastUi = "", syncAgainAth = false;
 function setStatus(t){ lastUi = t; var el = $("athSyncTxt"); if(el) el.textContent = t; }
 syncNow = async function(manual){
-  var c = syncCfg(); if(!c.url || !c.token || running) return;
+  var c = syncCfg(); if(!c.url || !c.token) return;
+  if(running){ syncAgainAth = true; return; }
   if(navigator.onLine === false){ setStatus("Hors ligne : tes saisies partiront au retour du réseau"); return; }
   var marked = 0, busy = syncBusyUi();   /* une fenêtre est ouverte : on envoie ses saisies, mais on ne recharge pas l'écran */
   running = true; setStatus("Synchronisation…"); var changed = false;
@@ -13468,6 +13505,7 @@ syncNow = async function(manual){
     if(changed){ state = normalizeState(state); saveData(); if(!syncBusyUi()) renderAll(); else syncRenderPending = true; }
     else if(marked){ saveData(); }
     if(busy){ clearTimeout(syncTimer); syncTimer = setTimeout(function(){ syncNow(false); }, 5000); }
+    else if(syncAgainAth){ syncAgainAth = false; setTimeout(function(){ syncNow(false); }, 600); }
   }
 };
 syncRefreshMe = async function(){};
